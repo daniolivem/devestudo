@@ -24,6 +24,12 @@ export async function loginService(email, password) {
         throw error;
     }
 
+    if (user.isBlocked) {
+        const error = new Error("Usuário bloqueado. Entre em contato com o administrador.");
+        error.statusCode = 403;
+        throw error;
+    }
+
     //criar token jwt
     const token = generateToken({
         id: user.id, 
@@ -41,7 +47,6 @@ export async function loginService(email, password) {
 
         token
     };
-
 }
 
 

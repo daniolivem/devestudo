@@ -1,5 +1,4 @@
-import { 
-    findAllUsers, 
+import {  
     findUserById, 
     updateUserProfile, 
     findUserPasswordById,
@@ -14,10 +13,6 @@ import {
 
 import bcrypt from 'bcrypt';
 
-
-export function getAllUsersService() {
-    return findAllUsers();
-}
 
 export function updateProfileService(userId, profileData) {
 
