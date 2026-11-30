@@ -8,22 +8,26 @@ export default function Login() {
   const location = useLocation();
   const [error, setError] = useState("");
   const [message] = useState(location.state?.message || "");
+  const [loading, setLoading] = useState(false);
 
   async function handleLogin(e) {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     setError("");
+    setLoading(true);
+
     try {
       const { data } = await api.post("/auth/login", { email: formData.get("email"), password: formData.get("password") });
       localStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
 
       toast.success("Login realizado com sucesso!");
-
+setLoading(false);
       navigate("/dashboard");
     } catch (err) {
       setError(err.response?.data?.message || "Não foi possível entrar.");
       toast.error(err.response?.data?.message || "Não foi possível entrar.");
+      setLoading(false);
     }
   }
 
@@ -46,9 +50,15 @@ export default function Login() {
             <input name="password" type="password" placeholder="••••••••" required />
           </div>
 
-          <button className="btn btn--primary" type="submit">
-            Entrar
-          </button>
+          <button
+  className="btn btn--primary"
+  type="submit"
+  disabled={loading}
+>
+  {loading ? "Entrando..." : "Entrar"}
+</button>
+            
+          
         </form>
 
         <div className="auth-actions">
