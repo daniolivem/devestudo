@@ -5,6 +5,14 @@ export function findUserByEmail(email) {
         where: {
             email,
         },
+        select: {
+            id: true,
+            name: true,
+            email: true,
+            password: true,
+            role: true,
+            isBlocked: true
+        }
     });
 }
 
@@ -18,5 +26,18 @@ export  function createUser(data) {
             email: true,
             role: true,       
         },
+    });
+}
+
+export function findUserAuthStatusById(userId) {
+    return prisma.user.findUnique({
+        where: {
+            id: userId
+        },
+        select: {
+            id: true,
+            role: true,
+            isBlocked: true
+        }
     });
 }

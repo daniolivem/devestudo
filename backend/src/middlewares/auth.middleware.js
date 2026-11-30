@@ -1,6 +1,8 @@
 import { verifyToken } from '../utils/jwt.js';
+import { findUserAuthStatusById } from '../repositories/auth.repository.js';
 
-export function authMiddleware(req, res, next) {
+
+export async function authMiddleware(req, res, next) {
     const authHeader = req.headers.authorization;
 
     if (!authHeader) {
@@ -13,13 +15,42 @@ export function authMiddleware(req, res, next) {
         return res.status(401).json({ success: false, message: 'Token inválido' });
     }
 
+    let decoded;
+
     try {
-        const decoded = verifyToken(token);
+        decoded = verifyToken(token);
 
-        req.user = decoded;
-
-        return next();
     } catch (error) {
         return res.status(401).json({ success: false, message: 'Token inválido ou expirado' });
     }
+
+    let user;
+
+    try {
+        user = await findUserAuthStatusById(decoded.id);
+    } catch (error) {
+        return  next(error);
+    }
+
+    if (!user) {
+        return res.status(401).json({
+            success: false,
+            message: 'Usuário não encontrado'
+        });
+    }
+
+    if (user.isBlocked) {
+        return res.status(403).json({
+            success: false,
+            message: 'Acesso negado. Usuário bloqueado.'
+        });
+    }
+
+    req.user = {
+        ...decoded,
+        id: user.id,
+        role: user.role
+    };
+
+    return next();
 }

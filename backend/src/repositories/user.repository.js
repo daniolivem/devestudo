@@ -7,6 +7,7 @@ export function findAllUsers() {
             name: true,
             email: true,
             role: true,
+            isBlocked: true,
             createdAt: true,
             updatedAt: true
         },
