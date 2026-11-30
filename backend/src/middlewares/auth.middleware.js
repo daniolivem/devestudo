@@ -6,13 +6,13 @@ export async function authMiddleware(req, res, next) {
     const authHeader = req.headers.authorization;
 
     if (!authHeader) {
-        return res.status(401).json({ message: 'Token não informado' });
+        return res.status(401).json({ success: false, message: 'Token não informado' });
     }
 
     const [, token] = authHeader.split(' ');
 
     if (!token) {
-        return res.status(401).json({ message: 'Token inválido' });
+        return res.status(401).json({ success: false, message: 'Token inválido' });
     }
 
     let decoded;
@@ -21,7 +21,7 @@ export async function authMiddleware(req, res, next) {
         decoded = verifyToken(token);
 
     } catch (error) {
-        return res.status(401).json({ message: 'Token inválido ou expirado' });
+        return res.status(401).json({ success: false, message: 'Token inválido ou expirado' });
     }
 
     let user;
@@ -34,17 +34,20 @@ export async function authMiddleware(req, res, next) {
 
     if (!user) {
         return res.status(401).json({
+            success: false,
             message: 'Usuário não encontrado'
         });
     }
 
     if (user.isBlocked) {
         return res.status(403).json({
+            success: false,
             message: 'Acesso negado. Usuário bloqueado.'
         });
     }
 
     req.user = {
+        ...decoded,
         id: user.id,
         role: user.role
     };
