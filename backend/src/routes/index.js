@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import authRoutes from './auth.routes.js';
-import adminRoutes from './admin.routes.js';
+import userRoutes from './user.routes.js';
 import profileRoutes from './profile.routes.js';
 import mentorRoutes from './mentor.routes.js';
 import groupRoutes from './group.routes.js';
@@ -23,8 +23,8 @@ router.get('/', (req, res) => {
     return res.status(200).json({ message: 'API working' });
 });
 
-// User administrative routes
-router.use('/', adminRoutes);
+// User routes
+router.use('/users', userRoutes);
 
 // Authentication routes
 router.use('/auth', authRoutes);

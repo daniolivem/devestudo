@@ -1,5 +1,17 @@
 import prisma from '../config/database.js';
 
+export function findAllUsers() {
+    return prisma.user.findMany({
+        select: {
+            id: true,
+            name: true,
+            email: true,
+            role: true,
+            createdAt: true,
+            updatedAt: true
+        },
+    });
+}
 
 export function updateUserProfile(userId, profileData) {
         return prisma.user.update({
