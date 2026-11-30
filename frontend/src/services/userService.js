@@ -32,6 +32,4 @@ export function getRoleLabel(role) {
   return userRoles.find((item) => item.value === role)?.label || role;
 }
 
-export function getErrorMessage(error) {
-  return error.response?.data?.message || error.message || 'Não foi possível concluir a operação.';
-}
+export { getErrorMessage } from './errors';

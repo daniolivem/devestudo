@@ -1,14 +1,16 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../../services/api";
+import { getErrorMessage } from "../../services/errors";
 
 export default function Register() {
   const navigate = useNavigate();
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   async function handleRegister(e) {
     e.preventDefault();
+    if (isSubmitting) return;
     setError("");
 
     const formData = new FormData(e.currentTarget);
@@ -50,15 +52,15 @@ export default function Register() {
       return;
     }
 
-    setLoading(true);
+    setIsSubmitting(true);
 
     try {
       await api.post("/auth/register", payload);
       navigate("/", { replace: true, state: { message: "Conta criada com sucesso! Faça login para continuar." } });
     } catch (err) {
-      setError(err.response?.data?.message || "Não foi possível criar a conta.");
+      setError(getErrorMessage(err));
     } finally {
-      setLoading(false);
+      setIsSubmitting(false);
     }
   }
 
@@ -99,8 +101,8 @@ export default function Register() {
             <input name="confirmPassword" type="password" placeholder="Repita a senha" required />
           </div>
 
-          <button className="btn btn--primary" type="submit" disabled={loading}>
-            {loading ? "Cadastrando..." : "Cadastrar"}
+          <button className="btn btn--primary" type="submit" disabled={isSubmitting}>
+            {isSubmitting ? "Cadastrando..." : "Cadastrar"}
           </button>
         </form>
 

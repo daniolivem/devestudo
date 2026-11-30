@@ -1,9 +1,24 @@
+import { useState } from "react";
 import Button from "../ui/Button";
 import { forumTags } from "../../services/forumService";
 
-export default function TopicFormModal({ title, subtitle, submitLabel, initialTopic = {}, tags = forumTags, onClose, onSubmit }) {
-  function handleSubmit(e) {
+export default function TopicFormModal({
+  title,
+  subtitle,
+  submitLabel,
+  initialTopic = {},
+  tags = forumTags,
+  error = "",
+  onClose,
+  onSubmit,
+}) {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [localError, setLocalError] = useState("");
+
+  async function handleSubmit(e) {
     e.preventDefault();
+    if (isSubmitting) return;
+
     const formData = new FormData(e.currentTarget);
     const payload = {
       originalTitle: String(formData.get("originalTitle") || ""),
@@ -13,15 +28,30 @@ export default function TopicFormModal({ title, subtitle, submitLabel, initialTo
     };
 
     if (!payload.title || !payload.content) {
+      setLocalError("Preencha título e conteúdo para publicar.");
       return;
     }
 
-    onSubmit(payload);
-    e.currentTarget.reset();
+    setLocalError("");
+    setIsSubmitting(true);
+
+    try {
+      await onSubmit(payload);
+    } catch {
+      // A mensagem é exibida pelo componente pai através da prop `error`.
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
+  function handleClose() {
+    if (!isSubmitting) onClose();
+  }
+
+  const feedback = error || localError;
+
   return (
-    <div className="modal-backdrop" role="presentation" onClick={onClose}>
+    <div className="modal-backdrop" role="presentation" onClick={handleClose}>
       <section
         className="card modal-card"
         role="dialog"
@@ -36,12 +66,19 @@ export default function TopicFormModal({ title, subtitle, submitLabel, initialTo
           </div>
         </div>
 
-        <form className="modal-form" onSubmit={handleSubmit}>
+        <form className="modal-form" onSubmit={handleSubmit} aria-busy={isSubmitting}>
           <input type="hidden" name="originalTitle" value={initialTopic.title || ""} />
 
           <div className="input-group">
             <label>Título</label>
-            <input name="title" defaultValue={initialTopic.title || ""} placeholder="Ex: Como estudar React Hooks?" maxLength={100} required />
+            <input
+              name="title"
+              defaultValue={initialTopic.title || ""}
+              placeholder="Ex: Como estudar React Hooks?"
+              maxLength={100}
+              required
+              disabled={isSubmitting}
+            />
           </div>
 
           <div className="input-group">
@@ -53,10 +90,11 @@ export default function TopicFormModal({ title, subtitle, submitLabel, initialTo
               rows="6"
               maxLength={2000}
               required
+              disabled={isSubmitting}
             />
           </div>
 
-          <fieldset className="tag-fieldset">
+          <fieldset className="tag-fieldset" disabled={isSubmitting}>
             <legend>Tecnologias</legend>
             <div className="tag-options">
               {tags.map((tag) => (
@@ -68,10 +106,14 @@ export default function TopicFormModal({ title, subtitle, submitLabel, initialTo
             </div>
           </fieldset>
 
+          {feedback && <p role="alert">{feedback}</p>}
+
           <div className="modal-actions">
-            <Button onClick={onClose}>Cancelar</Button>
-            <Button className="btn--primary" type="submit">
-              {submitLabel}
+            <Button onClick={handleClose} disabled={isSubmitting}>
+              Cancelar
+            </Button>
+            <Button className="btn--primary" type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Enviando..." : submitLabel}
             </Button>
           </div>
         </form>

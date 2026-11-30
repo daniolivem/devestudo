@@ -8,7 +8,7 @@ export default function GroupCard({ group, isMentor, isAdmin = false, currentUse
   );
 
   return (
-    <article className="card group-card">
+    <article className="card group-card" aria-busy={busy}>
       <div className="group-card-title-row">
         <h2>{group.title}</h2>
         {isOwner && <span className="status-badge">Criado por você</span>}

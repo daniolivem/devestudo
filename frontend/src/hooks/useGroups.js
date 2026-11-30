@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import * as groupService from '../services/groupService';
 
 export function useGroups({ technology = '', level = '', availability = '' } = {}) {
@@ -8,6 +8,7 @@ export function useGroups({ technology = '', level = '', availability = '' } = {
   const [actionLoading, setActionLoading] = useState(false);
   const [actionError, setActionError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
+  const actionInFlight = useRef(false);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -39,6 +40,9 @@ export function useGroups({ technology = '', level = '', availability = '' } = {
   }, [refresh]);
 
   async function runAction(action, successText) {
+    if (actionInFlight.current) return undefined;
+
+    actionInFlight.current = true;
     setActionLoading(true);
     setActionError('');
     setSuccessMessage('');
@@ -52,6 +56,7 @@ export function useGroups({ technology = '', level = '', availability = '' } = {
       setActionError(groupService.getErrorMessage(err));
       throw err;
     } finally {
+      actionInFlight.current = false;
       setActionLoading(false);
     }
   }

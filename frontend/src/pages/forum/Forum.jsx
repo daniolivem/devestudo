@@ -28,13 +28,28 @@ export default function Forum() {
   const [actionError, setActionError] = useState('');
 
   useEffect(() => { listForumTags().then(setTags).catch(() => {}); }, []);
+  function openCreateModal() { setActionError(''); setIsModalOpen(true); }
+  function openEditModal(topic) { setActionError(''); setTopicBeingEdited(topic); }
   async function handleCreate(payload) {
-    try { const created = await createTopic(payload); setIsModalOpen(false); navigate(`/forum/${created.id}`); }
-    catch (err) { setActionError(getErrorMessage(err)); }
+    setActionError('');
+    try {
+      const created = await createTopic(payload);
+      setIsModalOpen(false);
+      navigate(`/forum/${created.id}`);
+    } catch (err) {
+      setActionError(getErrorMessage(err));
+      throw err;
+    }
   }
   async function handleUpdate(payload) {
-    try { await updateTopic(topicBeingEdited.id, payload); setTopicBeingEdited(null); }
-    catch (err) { setActionError(getErrorMessage(err)); }
+    setActionError('');
+    try {
+      await updateTopic(topicBeingEdited.id, payload);
+      setTopicBeingEdited(null);
+    } catch (err) {
+      setActionError(getErrorMessage(err));
+      throw err;
+    }
   }
   async function handleDelete(id) {
     try { await deleteTopic(id); setCurrentPage((p) => Math.min(p, Math.max(1, Math.ceil((total - 1) / itemsPerPage)))); }
@@ -46,13 +61,13 @@ export default function Forum() {
   if (!sessionUser) return <Navigate to="/" replace />;
 
   return <Layout>
-    <header className="page-header forum-header"><div><h1 className="page-title">{isAdmin ? 'Moderação de Fórum' : 'Fórum Temático'}</h1><p className="page-subtitle">{isAdmin ? 'Gerencie tópicos, conteúdos e respostas da comunidade' : isMentor ? 'Crie tópicos e participe das discussões da comunidade' : 'Compartilhe dúvidas e discussões com a comunidade'}</p></div><Button className="btn--primary" onClick={() => setIsModalOpen(true)}>Criar novo fórum</Button></header>
+    <header className="page-header forum-header"><div><h1 className="page-title">{isAdmin ? 'Moderação de Fórum' : 'Fórum Temático'}</h1><p className="page-subtitle">{isAdmin ? 'Gerencie tópicos, conteúdos e respostas da comunidade' : isMentor ? 'Crie tópicos e participe das discussões da comunidade' : 'Compartilhe dúvidas e discussões com a comunidade'}</p></div><Button className="btn--primary" onClick={openCreateModal}>Criar novo fórum</Button></header>
     <input className="field-input forum-search" value={search} onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }} placeholder="Buscar por título ou palavra-chave..." aria-label="Buscar tópicos" />
     <div className="chip-list" style={{ marginBottom: 24 }}><Button className={`btn--small ${!tag ? 'btn--primary' : ''}`} onClick={() => { setTag(''); setCurrentPage(1); }}>Todas</Button>{tags.map((item) => <Button className={`btn--small ${tag === item ? 'btn--primary' : ''}`} key={item} onClick={() => { setTag(tag === item ? '' : item); setCurrentPage(1); }}>{item}</Button>)}</div>
     {actionError && <p role="alert">{actionError}</p>}{error && <p role="alert">{error}</p>}
-    {loading ? <p role="status">Carregando tópicos…</p> : topics.length === 0 ? <p>Nenhum tópico encontrado.</p> : <div className="stack">{topics.map((topic) => <TopicCard key={topic.id} topic={{ ...topic, tags: displayTags(topic.tags), lastInteractionHours: interactionHours(topic.lastInteractionAt || topic.updatedAt || topic.createdAt), repliesCount: topic.repliesCount ?? 0, canManage: topic.userId === sessionUser?.id }} isAdmin={isAdmin} isMentor={isMentor} onOpen={openTopic} onEdit={setTopicBeingEdited} onDelete={handleDelete} onUpvote={async (id) => { try { await upvoteTopic(id); } catch (err) { setActionError(getErrorMessage(err)); } }} />)}</div>}
+    {loading ? <p role="status">Carregando tópicos…</p> : topics.length === 0 ? <p>Nenhum tópico encontrado.</p> : <div className="stack">{topics.map((topic) => <TopicCard key={topic.id} topic={{ ...topic, tags: displayTags(topic.tags), lastInteractionHours: interactionHours(topic.lastInteractionAt || topic.updatedAt || topic.createdAt), repliesCount: topic.repliesCount ?? 0, canManage: topic.userId === sessionUser?.id }} isAdmin={isAdmin} isMentor={isMentor} onOpen={openTopic} onEdit={openEditModal} onDelete={handleDelete} onUpvote={async (id) => { try { await upvoteTopic(id); } catch (err) { setActionError(getErrorMessage(err)); } }} />)}</div>}
     <Pagination currentPage={currentPage} totalItems={total} itemsPerPage={itemsPerPage} itemLabel="tópicos" onPageChange={setCurrentPage} />
-    {isModalOpen && <TopicFormModal title="Criar novo fórum" subtitle="Informe os dados iniciais do tópico" submitLabel="Criar fórum" tags={tags} onClose={() => setIsModalOpen(false)} onSubmit={handleCreate} />}
-    {topicBeingEdited && <TopicFormModal title="Editar fórum" subtitle="Atualize título, conteúdo e tecnologias do tópico" submitLabel="Salvar alterações" tags={tags} initialTopic={{ ...topicBeingEdited, tags: displayTags(topicBeingEdited.tags) }} onClose={() => setTopicBeingEdited(null)} onSubmit={handleUpdate} />}
+    {isModalOpen && <TopicFormModal title="Criar novo fórum" subtitle="Informe os dados iniciais do tópico" submitLabel="Criar fórum" tags={tags} error={actionError} onClose={() => setIsModalOpen(false)} onSubmit={handleCreate} />}
+    {topicBeingEdited && <TopicFormModal title="Editar fórum" subtitle="Atualize título, conteúdo e tecnologias do tópico" submitLabel="Salvar alterações" tags={tags} error={actionError} initialTopic={{ ...topicBeingEdited, tags: displayTags(topicBeingEdited.tags) }} onClose={() => setTopicBeingEdited(null)} onSubmit={handleUpdate} />}
   </Layout>;
 }

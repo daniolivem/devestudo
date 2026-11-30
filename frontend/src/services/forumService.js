@@ -6,19 +6,62 @@ export const forumTags = [
 ];
 
 const dataOf = (response) => response.data;
-export const listForumTags = async () => (await api.get('/categories')).data.map((tag) => tag.name);
-export const listTopics = async (params = {}) => dataOf(await api.get('/threads', { params }));
-export const getTopicDetails = async (id) => dataOf(await api.get(`/threads/${id}`));
-export const createTopic = async (payload) => dataOf(await api.post('/threads', payload));
-export const updateTopic = async (id, payload) => dataOf(await api.patch(`/threads/${id}`, payload));
+
+export const normalizeTag = (tag) => (typeof tag === 'string' ? tag : tag?.name || '');
+
+/** Garante o contrato esperado pelas telas mesmo se a API mudar o envelope. */
+export function normalizeTopic(topic = {}) {
+  return {
+    ...topic,
+    tags: Array.isArray(topic.tags) ? topic.tags.map(normalizeTag).filter(Boolean) : [],
+    repliesCount: topic.repliesCount ?? topic._count?.replies ?? 0,
+    votes: topic.votes ?? topic.votesCount ?? 0,
+  };
+}
+
+export function normalizeReply(reply = {}) {
+  return {
+    ...reply,
+    votes: reply.votes ?? reply.votesCount ?? 0,
+  };
+}
+
+function normalizeTopicList(payload) {
+  if (Array.isArray(payload)) {
+    return { items: payload.map(normalizeTopic), total: payload.length };
+  }
+
+  const source = payload?.items ?? payload?.threads ?? payload?.data ?? [];
+  const items = Array.isArray(source) ? source.map(normalizeTopic) : [];
+
+  return {
+    ...payload,
+    items,
+    total: payload?.total ?? payload?.pagination?.total ?? items.length,
+  };
+}
+
+export const listForumTags = async () => (await api.get('/categories')).data.map(normalizeTag).filter(Boolean);
+
+export const listTopics = async (params = {}) =>
+  normalizeTopicList(dataOf(await api.get('/threads', { params })));
+
+export const getTopicDetails = async (id) => {
+  const topic = normalizeTopic(dataOf(await api.get(`/threads/${id}`)));
+  return {
+    ...topic,
+    replies: Array.isArray(topic.replies) ? topic.replies.map(normalizeReply) : [],
+  };
+};
+
+export const createTopic = async (payload) => normalizeTopic(dataOf(await api.post('/threads', payload)));
+export const updateTopic = async (id, payload) => normalizeTopic(dataOf(await api.patch(`/threads/${id}`, payload)));
 export const deleteTopic = async (id) => dataOf(await api.delete(`/threads/${id}`));
-export const createReply = async (threadId, content) => dataOf(await api.post(`/threads/${threadId}/replies`, { content }));
+export const createReply = async (threadId, content) => normalizeReply(dataOf(await api.post(`/threads/${threadId}/replies`, { content })));
 export const deleteReply = async (id) => dataOf(await api.delete(`/replies/${id}`));
 export const voteOnThread = async (id) => dataOf(await api.put(`/threads/${id}/vote`));
 export const removeThreadVote = async (id) => dataOf(await api.delete(`/threads/${id}/vote`));
 export const voteOnReply = async (id) => dataOf(await api.put(`/replies/${id}/vote`));
 export const removeReplyVote = async (id) => dataOf(await api.delete(`/replies/${id}/vote`));
 
-export function getErrorMessage(error) {
-  return error.response?.data?.message || error.message || 'Não foi possível concluir a operação.';
-}
+export { getErrorMessage } from './errors';
