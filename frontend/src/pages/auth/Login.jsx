@@ -1,6 +1,7 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import api from "../../services/api";
 import { useState } from "react";
+import { toast } from 'react-toastify';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -16,9 +17,13 @@ export default function Login() {
       const { data } = await api.post("/auth/login", { email: formData.get("email"), password: formData.get("password") });
       localStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
+
+      toast.success("Login realizado com sucesso!");
+
       navigate("/dashboard");
     } catch (err) {
       setError(err.response?.data?.message || "Não foi possível entrar.");
+      toast.error(err.response?.data?.message || "Não foi possível entrar.");
     }
   }
 
