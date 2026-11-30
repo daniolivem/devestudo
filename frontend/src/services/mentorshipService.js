@@ -102,6 +102,4 @@ export const updateMentorshipStatus = async (mentorshipId, status) =>
 export const evaluateMentorship = async (mentorshipId, { rating, comment }) =>
   (await api.post('/mentorias/avaliar', { mentorshipId, rating, comment })).data;
 
-export function getErrorMessage(error) {
-  return error.response?.data?.message || error.message || 'Não foi possível concluir a operação.';
-}
+export { getErrorMessage } from './errors';

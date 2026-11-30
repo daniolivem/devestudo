@@ -55,6 +55,4 @@ export const approveGroupMember = async ({ groupId, memberId, status }) =>
 export const removeGroupMember = async ({ groupId, memberId }) =>
   (await api.post('/groups/remove', { groupId, memberId })).data;
 
-export function getErrorMessage(error) {
-  return error.response?.data?.message || error.message || 'Não foi possível concluir a operação.';
-}
+export { getErrorMessage } from './errors';

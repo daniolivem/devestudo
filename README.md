@@ -595,6 +595,48 @@ Projeto será considerado incompleto se houver:
 
 ---
 
+## Entrega 4 — Evidências de Integração
+
+### Frontend
+
+- Cliente Axios central em `frontend/src/services/api.js`, com `VITE_API_URL`,
+  Bearer token e normalização de erros em `frontend/src/services/errors.js`.
+- Payloads normalizados por serviço (`normalizeGroup`, `normalizeMentor`,
+  `normalizeMentorship`, `normalizeUser`, `normalizeTopic`, `normalizeReply`).
+- Estados de envio (`isSubmitting`) em login, cadastro, login administrativo e
+  formulário de tópico do fórum; trava de requisições concorrentes nos grupos.
+- Suíte automatizada: `cd frontend && npm test` (22 testes), `npm run lint` e
+  `npm run build`.
+
+### Auditoria e Postman
+
+- Contratos e status por rota: [`docs/entrega4/api-payload-audit.md`](docs/entrega4/api-payload-audit.md)
+- Collection: [`docs/postman/DeVestudo.postman_collection.json`](docs/postman/DeVestudo.postman_collection.json)
+- Ambiente: [`docs/postman/DeVestudo.postman_environment.json`](docs/postman/DeVestudo.postman_environment.json)
+- Checklists para o Trello: [`docs/entrega4/trello-checklist.md`](docs/entrega4/trello-checklist.md)
+
+Para executar a collection:
+
+1. Importe a collection e o ambiente no Postman.
+2. Suba o backend (`cd backend && npm run dev`).
+3. Execute na ordem: saúde → autenticação → categorias → grupos → fórum →
+   mentorias → usuários → perfil.
+4. Para `/users`, faça login com uma conta `ADMIN` e preencha `adminToken` no
+   ambiente.
+5. Para criar grupos/aprovar membros, use o `mentorToken` salvo pelo login de
+   mentor.
+
+### CORS
+
+O backend libera `http://localhost:5173` e `http://127.0.0.1:5173` em
+desenvolvimento e as origens de `CORS_ORIGINS` em produção. Validação rápida:
+
+```sh
+curl -i -X OPTIONS http://localhost:3000/api/groups \
+  -H "Origin: http://localhost:5173" \
+  -H "Access-Control-Request-Method: GET"
+```
+
 ## Links Úteis
 
 - [Documentação do Prisma](https://www.prisma.io/docs/)

@@ -12,8 +12,8 @@ export function useForumTopics({ search = '', tag = '', page = 1, limit = 20 } =
     setError('');
     try {
       const result = await forum.listTopics({ search: search || undefined, tag: tag || undefined, page, limit });
-      setTopics(result.items || result.threads || result.data || []);
-      setTotal(result.total ?? result.pagination?.total ?? (result.items || result.threads || result.data || []).length);
+      setTopics(result.items ?? []);
+      setTotal(result.total ?? result.items?.length ?? 0);
     } catch (err) {
       setError(forum.getErrorMessage(err));
     } finally {
