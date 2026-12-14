@@ -119,6 +119,7 @@ export function updateProfileService(userId, profileData) {
 
     if (
         profileData.knowledgeLevel !== undefined &&
+        profileData.knowledgeLevel !== null &&
         !KNOWLEDGE_LEVELS.includes(profileData.knowledgeLevel)
     ) {
         const error = new Error('Nível de conhecimento inválido');
@@ -128,6 +129,7 @@ export function updateProfileService(userId, profileData) {
 
     if (
         profileData.availability !== undefined && 
+        profileData.availability !== null &&
         !AVAILABILITIES.includes(profileData.availability)
      ) {
         const error = new Error('Disponibilidade inválida');

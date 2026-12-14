@@ -247,7 +247,7 @@ function PasswordSection() {
 export default function Profile() {
   const { user, loading: sessionLoading } = useAuthSession();
   const [profile, setProfile] = useState(null);
-  const [form, setForm] = useState({ name: "", photo: "", socialNetwork: "", knowledgeLevel: "", interests: [], availability: "" });
+  const [form, setForm] = useState({ name: "", photo: "", socialNetwork: "", knowledgeLevel: null, interests: [], availability: null });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -273,9 +273,9 @@ export default function Profile() {
           name: loadedProfile.name || "",
           photo: loadedProfile.photo || "",
           socialNetwork: loadedProfile.socialNetwork || "",
-          knowledgeLevel: loadedProfile.knowledgeLevel || "",
+          knowledgeLevel: loadedProfile.knowledgeLevel,
           interests: loadedProfile.interests || [],
-          availability: loadedProfile.availability || "",
+          availability: loadedProfile.availability,
         });
       } catch (err) {
         if (active) setError(err.response?.data?.message || "Não foi possível carregar o perfil.");
@@ -328,8 +328,8 @@ export default function Profile() {
         interests: form.interests,
         ...(form.photo ? { photo: form.photo } : {}),
         ...(form.socialNetwork ? { socialNetwork: form.socialNetwork } : {}),
-        ...(form.knowledgeLevel ? { knowledgeLevel: form.knowledgeLevel } : {}),
-        ...(form.availability ? { availability: form.availability } : {}),
+        knowledgeLevel: form.knowledgeLevel,
+        availability: form.availability,
       });
 
       setProfile(data.user);
@@ -405,7 +405,7 @@ export default function Profile() {
             <div className="input-group">
               <label>Melhor horário para estudar</label>
               <select
-                value={form.availability}
+                value={form.availability == null ? "" : form.availability}
                 onChange={(e) => setForm((current) => ({ ...current, availability: e.target.value }))}
               >
                 <option value="">Não informada</option>
@@ -445,7 +445,7 @@ export default function Profile() {
             <div className="input-group">
               <label>Nível</label>
               <select
-                value={form.knowledgeLevel}
+                value={form.knowledgeLevel == null ? "" : form.knowledgeLevel}
                 onChange={(e) => setForm((current) => ({ ...current, knowledgeLevel: e.target.value }))}
               >
                 <option value="">Não informado</option>
