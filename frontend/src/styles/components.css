@@ -46,6 +46,9 @@
 }
 
 .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: 46px;
   padding: 0 18px;
   border: 1px solid var(--line-strong);
@@ -53,6 +56,7 @@
   background: var(--white);
   color: var(--text);
   font-weight: 700;
+  text-decoration: none;
   transition:
     border-color 0.2s ease,
     box-shadow 0.2s ease,

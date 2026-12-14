@@ -109,7 +109,9 @@ const swaggerDefinition = {
                 properties: {
                     name: { type: 'string', example: 'Maria da Silva' },
                     photo: { type: 'string', format: 'uri' },
-                    socialNetwork: { type: 'string', format: 'uri' },
+                    bio: { type: 'string', maxLength: 500, example: 'Desenvolvedor apaixonado por tecnologia.' },
+                    githubUrl: { type: 'string', format: 'uri' },
+                    linkedinUrl: { type: 'string', format: 'uri' },
                     knowledgeLevel: {
                         type: 'string',
                         enum: ['Iniciante', 'Intermediário', 'Avançado'],

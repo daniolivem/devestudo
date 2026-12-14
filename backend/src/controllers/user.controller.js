@@ -2,6 +2,7 @@ import {
     getAllUsersService, 
     updateProfileService, 
     getProfileService,
+    getPublicProfileService,
     changePasswordService,
     createUserByAdminService,
     updateUserByAdminService,
@@ -24,7 +25,11 @@ export async function updateProfile(req, res, next) {
 
         const {
             name,
+            username,
             photo,
+            bio,
+            githubUrl,
+            linkedinUrl,
             socialNetwork,
             knowledgeLevel,
             interests,
@@ -33,8 +38,11 @@ export async function updateProfile(req, res, next) {
 
         const profileData = {
             name,
+            username,
             photo,
-            socialNetwork,
+            bio,
+            socialNetwork: githubUrl !== undefined ? githubUrl : socialNetwork,
+            linkedinUrl,
             knowledgeLevel,
             interests,
             availability
@@ -60,6 +68,15 @@ export async function getProfile(req, res, next) {
     } catch (error) {
         return next(error);
     }   
+}
+
+export async function getPublicProfile(req, res, next) {
+    try {
+        const user = await getPublicProfileService(req.params.username);
+        return res.status(200).json({ user });
+    } catch (error) {
+        return next(error);
+    }
 }
 
 export async function changePassword(req, res, next) {

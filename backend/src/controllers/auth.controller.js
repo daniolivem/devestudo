@@ -17,6 +17,7 @@ export async function register(req, res, next) {
     try{
         const {
             name,
+            username,
             email,
             password,
             confirmPassword,
@@ -26,6 +27,7 @@ export async function register(req, res, next) {
 
         const user = await registerService({
             name,
+            username,
             email,
             password,
             confirmPassword,

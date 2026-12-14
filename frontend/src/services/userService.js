@@ -10,6 +10,7 @@ export function normalizeUser(user = {}) {
   return {
     id: user.id,
     name: user.name || "Usuário",
+    username: user.username || "",
     photo: user.photo || "",
     email: user.email || "",
     role: user.role || "STUDENT",

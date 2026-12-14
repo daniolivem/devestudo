@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { authMiddleware } from '../middlewares/auth.middleware.js';
-import { getProfile, updateProfile, changePassword } from '../controllers/user.controller.js';
+import { getProfile, getPublicProfile, updateProfile, changePassword } from '../controllers/user.controller.js';
 
 const router = Router();
 
@@ -16,6 +16,26 @@ const router = Router();
  *         description: Perfil do usuario
  */
 router.get('/', authMiddleware, getProfile);
+
+/**
+ * @swagger
+ * /api/profile/public/{username}:
+ *   get:
+ *     summary: Consulta o perfil público de um usuário
+ *     tags: [Perfil]
+ *     security: [{ bearerAuth: [] }]
+ *     parameters:
+ *       - in: path
+ *         name: username
+ *         required: true
+ *         schema:
+ *           type: string
+ *           maxLength: 30
+ *     responses:
+ *       200: { description: Perfil público }
+ *       404: { description: Usuário não encontrado }
+ */
+router.get('/public/:username', authMiddleware, getPublicProfile);
 
 /**
  * @swagger

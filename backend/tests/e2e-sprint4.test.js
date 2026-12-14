@@ -17,9 +17,10 @@ const createdEmails = [studentEmail, mentorEmail, adminEmail, extraUserEmail];
 const createdCategoryIds = [];
 
 async function registerAndLogin(email, name, role = 'STUDENT') {
+    const username = email.split('@')[0].replace(/[^a-z0-9._-]/gi, '-').slice(0, 30).toLowerCase();
     const register = await request(app)
         .post('/api/auth/register')
-        .send({ name, email, password, confirmPassword: password, role });
+        .send({ name, username, email, password, confirmPassword: password, role });
 
     assert.equal(register.status, 201, JSON.stringify(register.body));
 
@@ -40,6 +41,7 @@ async function createAdminAndLogin() {
     const admin = await prisma.user.create({
         data: {
             name: 'Admin E2E',
+            username: `admin-${suffix.slice(-8)}`,
             email: adminEmail,
             password: passwordHash,
             role: 'ADMIN',
@@ -75,10 +77,42 @@ test('Sprint 4 integration: auth, groups, mentorship, categories and Prisma', { 
         assert.equal(await bcrypt.compare(password, studentDb.password), true);
         assert.equal(await bcrypt.compare(password, mentorDb.password), true);
 
+        const updateMentorBio = await request(app)
+            .put('/api/profile')
+            .set('Authorization', `Bearer ${mentor.token}`)
+            .send({
+                name: 'Mentor E2E',
+                bio: 'Mentor de desenvolvimento web.',
+                githubUrl: 'https://github.com/mentor-e2e',
+                linkedinUrl: 'https://www.linkedin.com/in/mentor-e2e',
+            });
+        assert.equal(updateMentorBio.status, 200, JSON.stringify(updateMentorBio.body));
+        assert.equal(updateMentorBio.body.user.bio, 'Mentor de desenvolvimento web.');
+        assert.equal(updateMentorBio.body.user.socialNetwork, 'https://github.com/mentor-e2e');
+        assert.equal(updateMentorBio.body.user.linkedinUrl, 'https://www.linkedin.com/in/mentor-e2e');
+
+        const publicProfile = await request(app)
+            .get(`/api/profile/public/${mentor.user.username}`)
+            .set('Authorization', `Bearer ${student.token}`);
+        assert.equal(publicProfile.status, 200, JSON.stringify(publicProfile.body));
+        assert.equal(publicProfile.body.user.username, mentor.user.username);
+        assert.equal(publicProfile.body.user.name, 'Mentor E2E');
+        assert.equal(publicProfile.body.user.socialNetwork, 'https://github.com/mentor-e2e');
+        assert.equal(publicProfile.body.user.linkedinUrl, 'https://www.linkedin.com/in/mentor-e2e');
+        assert.equal(Object.hasOwn(publicProfile.body.user, 'id'), false);
+        assert.equal(Object.hasOwn(publicProfile.body.user, 'email'), false);
+
+        const duplicateUsername = await request(app)
+            .put('/api/profile')
+            .set('Authorization', `Bearer ${student.token}`)
+            .send({ username: mentor.user.username });
+        assert.equal(duplicateUsername.status, 409);
+
         const weakPassword = await request(app)
             .post('/api/auth/register')
             .send({
                 name: 'Senha Fraca',
+                username: `weak-${suffix.slice(-8)}`,
                 email: `weak.e2e.${suffix}@example.com`,
                 password: '123',
                 confirmPassword: '123',
@@ -88,7 +122,7 @@ test('Sprint 4 integration: auth, groups, mentorship, categories and Prisma', { 
 
         const duplicate = await request(app)
             .post('/api/auth/register')
-            .send({ name: 'Duplicado', email: studentEmail, password, confirmPassword: password, role: 'STUDENT' });
+            .send({ name: 'Duplicado', username: `duplicate-${suffix.slice(-8)}`, email: studentEmail, password, confirmPassword: password, role: 'STUDENT' });
         assert.equal(duplicate.status, 409);
 
         // ------------------------------------------------------------
@@ -320,6 +354,17 @@ test('Sprint 4 integration: auth, groups, mentorship, categories and Prisma', { 
         assert.equal(mentorshipDb.rating, 5);
         assert.equal(mentorshipDb.comment, 'Excelente mentoria');
 
+        const publicMentorProfile = await request(app)
+            .get(`/api/profile/public/${mentor.user.username}`)
+            .set('Authorization', `Bearer ${student.token}`);
+        assert.equal(publicMentorProfile.status, 200, JSON.stringify(publicMentorProfile.body));
+        assert.equal(publicMentorProfile.body.user.bio, 'Mentor de desenvolvimento web.');
+        assert.equal(publicMentorProfile.body.user.sessions, 1);
+        assert.equal(publicMentorProfile.body.user.evaluations, 1);
+        assert.equal(publicMentorProfile.body.user.rating, 5);
+        assert.equal(publicMentorProfile.body.user.email, undefined);
+        assert.equal(publicMentorProfile.body.user.id, undefined);
+
         const mentors = await request(app)
             .get('/api/mentors')
             .set('Authorization', `Bearer ${student.token}`);
@@ -426,6 +471,7 @@ test('Sprint 4 integration: auth, groups, mentorship, categories and Prisma', { 
             .set('Authorization', `Bearer ${admin.token}`)
             .send({
                 name: 'Usuário Extra E2E',
+                username: `extra-${suffix.slice(-8)}`,
                 email: extraUserEmail,
                 password,
                 role: 'STUDENT',

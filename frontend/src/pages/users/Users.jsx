@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import Layout from "../../components/layout/Layout";
 import Button from "../../components/ui/Button";
 import Avatar from "../../components/ui/Avatar";
@@ -21,6 +21,7 @@ function UserFormModal({ user = {}, currentUserId, onClose, onSubmit, error = ""
     const formData = new FormData(e.currentTarget);
     const payload = {
       name: String(formData.get("name") || "").trim(),
+      username: String(formData.get("username") || "").trim().toLowerCase(),
       email: String(formData.get("email") || "").trim(),
       role: String(formData.get("role") || "STUDENT"),
       isBlocked: String(formData.get("status") || "Ativo") === "Bloqueado",
@@ -29,6 +30,11 @@ function UserFormModal({ user = {}, currentUserId, onClose, onSubmit, error = ""
 
     if (!payload.name) {
       setLocalError("Informe o nome do usuário.");
+      return;
+    }
+
+    if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(payload.username)) {
+      setLocalError("Informe um nome de usuário válido (3 a 30 caracteres).");
       return;
     }
 
@@ -96,6 +102,21 @@ function UserFormModal({ user = {}, currentUserId, onClose, onSubmit, error = ""
               <label>Nome *</label>
               <input name="name" defaultValue={user.name || ""} placeholder="Nome completo" maxLength={120} required />
             </div>
+            <div className="input-group">
+              <label>Nome de usuário *</label>
+              <input
+                name="username"
+                defaultValue={user.username || ""}
+                placeholder="ex.: dani.dev"
+                minLength={3}
+                maxLength={30}
+                pattern="[a-zA-Z0-9][a-zA-Z0-9._-]{2,29}"
+                autoCapitalize="none"
+                required
+              />
+            </div>
+          </div>
+          <div className="grid-2">
             <div className="input-group">
               <label>E-mail *</label>
               <input
@@ -208,8 +229,9 @@ export default function Users() {
     const success = await runAction(
       () =>
         editingUser?.id
-          ? userService.updateUser(editingUser.id, {
+            ? userService.updateUser(editingUser.id, {
               name: payload.name,
+          username: payload.username,
               email: payload.email,
               role: payload.role,
               isBlocked: payload.isBlocked,
@@ -284,7 +306,12 @@ export default function Users() {
                 <div className="user-identity">
                   <Avatar user={user} size="sm" />
                   <div>
-                    <h2>{user.name}</h2>
+                    <h2>
+                      <Link className="text-link" to={`/users/${encodeURIComponent(user.username)}`}>
+                        {user.name}
+                      </Link>
+                    </h2>
+                    <p className="mini-meta">@{user.username}</p>
                     <p className="mini-meta">{user.email}</p>
                   </div>
                 </div>

@@ -1,15 +1,25 @@
 import Button from "../ui/Button";
 import VoteButton from "./VoteButton";
 import Avatar from "../ui/Avatar";
+import { Link } from "react-router-dom";
 
 export default function ReplyCard({ reply, isAdmin, onDelete, onUpvote }) {
+  const author = reply.user || reply.author;
+  const authorName = reply.user?.name || reply.author?.name || reply.author || "Usuário";
+
   return (
     <article className="card reply-card">
       <div className="reply-header">
         <div>
           <span className="user-name-with-avatar">
-            <Avatar user={reply.user || reply.author} size="sm" />
-            <strong>{reply.user?.name || reply.author?.name || reply.author || 'Usuário'}</strong>
+            <Avatar user={author} size="sm" />
+            {author?.username ? (
+              <Link className="text-link" to={`/users/${encodeURIComponent(author.username)}`}>
+                <strong>{authorName}</strong>
+              </Link>
+            ) : (
+              <strong>{authorName}</strong>
+            )}
           </span>
           <p className="mini-meta">{reply.time}</p>
         </div>

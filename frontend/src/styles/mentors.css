@@ -97,6 +97,17 @@ button.star {
   margin-top: auto;
 }
 
+.mentor-card-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mentor-card-links .btn {
+  width: auto;
+  margin: 0;
+}
+
 .mentor-card-actions {
   display: grid;
   grid-template-columns: minmax(132px, 1.3fr) minmax(110px, 1fr) minmax(96px, 0.9fr);

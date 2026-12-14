@@ -3,6 +3,7 @@ import prisma from '../config/database.js';
 const senderSelect = {
     id: true,
     name: true,
+    username: true,
     role: true,
     photo: true,
 };

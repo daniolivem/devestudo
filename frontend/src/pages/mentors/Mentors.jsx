@@ -26,8 +26,10 @@ function StatusBadge({ status }) {
 function MentorshipRow({ mentorship, perspective = "student", children }) {
   const info = mentorship.statusInfo || mentorshipStatus[mentorship.status] || mentorshipStatus.REQUESTED;
   const title = perspective === "mentor" ? mentorship.studentName : mentorship.mentorName;
+  const titleUsername = perspective === "mentor" ? mentorship.studentUsername : mentorship.mentorUsername;
   const titlePhoto = perspective === "mentor" ? mentorship.studentPhoto : mentorship.mentorPhoto;
   const counterpartName = perspective === "mentor" ? mentorship.mentorName : mentorship.studentName;
+  const counterpartUsername = perspective === "mentor" ? mentorship.mentorUsername : mentorship.studentUsername;
   const counterpartPhoto = perspective === "mentor" ? mentorship.mentorPhoto : mentorship.studentPhoto;
   const counterpartRole = perspective === "mentor" ? "Mentor:" : "Aluno:";
 
@@ -35,13 +37,18 @@ function MentorshipRow({ mentorship, perspective = "student", children }) {
     <article className="mentorship-row">
       <div>
         <h3 className="user-name-with-avatar">
-          <Avatar name={title} photo={titlePhoto} size="sm" />
-          {title}
+          <Link className="text-link user-name-with-avatar" to={`/users/${encodeURIComponent(titleUsername)}`}>
+            <Avatar name={title} photo={titlePhoto} size="sm" />
+            {title}
+          </Link>
         </h3>
         <p className="mini-meta">
           <span className="user-name-with-avatar">
-            {counterpartRole} <Avatar name={counterpartName} photo={counterpartPhoto} size="sm" />
-            {counterpartName}
+            {counterpartRole}{" "}
+            <Link className="text-link user-name-with-avatar" to={`/users/${encodeURIComponent(counterpartUsername)}`}>
+              <Avatar name={counterpartName} photo={counterpartPhoto} size="sm" />
+              {counterpartName}
+            </Link>
           </span>
           {" "}• Solicitada em {formatDate(mentorship.createdAt)}
         </p>
@@ -197,8 +204,10 @@ export default function Mentors() {
                 <div>
                   <div className="admin-mentor-name-row">
                     <h3 className="user-name-with-avatar">
-                      <Avatar user={mentor} size="sm" />
-                      {mentor.name}
+                      <Link className="text-link user-name-with-avatar" to={`/users/${encodeURIComponent(mentor.username)}`}>
+                        <Avatar user={mentor} size="sm" />
+                        {mentor.name}
+                      </Link>
                     </h3>
                     <span className="status-badge">Ativo</span>
                   </div>
@@ -367,8 +376,10 @@ export default function Mentors() {
               <div className="mentorship-row" key={mentorship.id}>
                 <div>
                   <h3 className="user-name-with-avatar">
-                    <Avatar name={mentorship.mentorName} photo={mentorship.mentorPhoto} size="sm" />
-                    {mentorship.mentorName}
+                    <Link className="text-link user-name-with-avatar" to={`/users/${encodeURIComponent(mentorship.mentorUsername)}`}>
+                      <Avatar name={mentorship.mentorName} photo={mentorship.mentorPhoto} size="sm" />
+                      {mentorship.mentorName}
+                    </Link>
                   </h3>
                   <p className="mini-meta">Solicitada em {formatDate(mentorship.createdAt)}</p>
                 </div>

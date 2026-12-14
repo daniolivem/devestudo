@@ -1,13 +1,16 @@
 import Button from "../ui/Button";
 import Avatar from "../ui/Avatar";
+import { Link } from "react-router-dom";
 import StarRating from "./StarRating";
 
 export default function MentorCard({ mentor, onSchedule }) {
   return (
     <article className="card mentor-card">
-      <h2 className="user-name-with-avatar">
-        <Avatar user={mentor} size="sm" />
-        {mentor.name}
+      <h2>
+        <Link className="user-name-with-avatar text-link" to={`/users/${encodeURIComponent(mentor.username)}`}>
+          <Avatar user={mentor} size="sm" />
+          {mentor.name}
+        </Link>
       </h2>
       <p className="mentor-copy">{mentor.role}</p>
       <div className="mentor-card-tags">
@@ -49,13 +52,18 @@ export default function MentorCard({ mentor, onSchedule }) {
           </a>
         </p>
       )}
-      {!mentor.calendlyUrl && mentor.socialNetwork && (
-        <p className="mini-meta">
-          <a href={mentor.socialNetwork} target="_blank" rel="noreferrer">
-            Abrir rede social
+      <div className="mentor-card-links">
+        {mentor.githubUrl && (
+          <a className="btn btn--small" href={mentor.githubUrl} target="_blank" rel="noreferrer">
+            GitHub
           </a>
-        </p>
-      )}
+        )}
+        {mentor.linkedinUrl && (
+          <a className="btn btn--small" href={mentor.linkedinUrl} target="_blank" rel="noreferrer">
+            LinkedIn
+          </a>
+        )}
+      </div>
       <Button className="btn--primary" onClick={() => onSchedule(mentor)}>
         Agendar Sessão
       </Button>

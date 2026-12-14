@@ -31,8 +31,8 @@ export default function MentorshipChatModal({ mentorship, currentUserId, onClose
   const endRef = useRef(null);
 
   const isMentor = mentorship.mentorId === currentUserId;
-  const counterpartId = isMentor ? mentorship.studentId : mentorship.mentorId;
   const counterpartName = isMentor ? mentorship.studentName : mentorship.mentorName;
+  const counterpartUsername = isMentor ? mentorship.studentUsername : mentorship.mentorUsername;
 
   const load = useCallback(async () => {
     try {
@@ -98,7 +98,7 @@ export default function MentorshipChatModal({ mentorship, currentUserId, onClose
             <h2 id="mentorship-chat-title">Mensagens da mentoria</h2>
             <p className="page-subtitle">
               Conversa com{" "}
-              <Link className="text-link user-name-with-avatar" to={`/users/${counterpartId}`}>
+              <Link className="text-link user-name-with-avatar" to={`/users/${encodeURIComponent(counterpartUsername)}`}>
                 <Avatar
                   name={counterpartName}
                   photo={isMentor ? mentorship.studentPhoto : mentorship.mentorPhoto}
@@ -140,7 +140,13 @@ export default function MentorshipChatModal({ mentorship, currentUserId, onClose
                   <div className="chat-bubble-head">
                     <span className="chat-sender">
                       <Avatar user={message.sender} size="sm" />
-                      <strong>{senderName}</strong>
+                      {message.sender?.username ? (
+                        <Link className="text-link" to={`/users/${encodeURIComponent(message.sender.username)}`}>
+                          <strong>{senderName}</strong>
+                        </Link>
+                      ) : (
+                        <strong>{senderName}</strong>
+                      )}
                     </span>
                     <span className="mini-meta">{formatTime(message.createdAt)}</span>
                   </div>

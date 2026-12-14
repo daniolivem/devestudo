@@ -16,6 +16,7 @@ export default function Register() {
     const formData = new FormData(e.currentTarget);
     const payload = {
       name: String(formData.get("name") || "").trim(),
+      username: String(formData.get("username") || "").trim().toLowerCase(),
       email: String(formData.get("email") || "").trim(),
       password: String(formData.get("password") || ""),
       confirmPassword: String(formData.get("confirmPassword") || ""),
@@ -24,6 +25,11 @@ export default function Register() {
 
     if (!payload.name) {
       setError("Informe seu nome.");
+      return;
+    }
+
+    if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(payload.username)) {
+      setError("O nome de usuário deve ter de 3 a 30 caracteres: letras, números, ponto, hífen ou sublinhado.");
       return;
     }
 
@@ -76,6 +82,20 @@ export default function Register() {
           <div className="input-group">
             <label>Nome *</label>
             <input name="name" placeholder="Nome completo" maxLength={120} required />
+          </div>
+
+          <div className="input-group">
+            <label>Nome de usuário *</label>
+            <input
+              name="username"
+              placeholder="ex.: dani.dev"
+              minLength={3}
+              maxLength={30}
+              pattern="[a-zA-Z0-9][a-zA-Z0-9._-]{2,29}"
+              autoCapitalize="none"
+              required
+            />
+            <span className="mini-meta">Único e usado no link do seu perfil público.</span>
           </div>
 
           <div className="input-group">

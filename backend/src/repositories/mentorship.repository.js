@@ -10,6 +10,7 @@ export function findMentorshipById(mentorshipId) {
                 select: {
                     id: true,
                     name: true,
+                    username: true,
                     role: true,
                     photo: true,
                 },
@@ -18,6 +19,7 @@ export function findMentorshipById(mentorshipId) {
                 select: {
                     id: true,
                     name: true,
+                    username: true,
                     role: true,
                     photo: true,
                 },
@@ -39,6 +41,7 @@ export function findMentorshipsForUser(userId) {
                 select: {
                     id: true,
                     name: true,
+                    username: true,
                     email: true,
                     photo: true,
                 },
@@ -47,6 +50,7 @@ export function findMentorshipsForUser(userId) {
                 select: {
                     id: true,
                     name: true,
+                    username: true,
                     email: true,
                     photo: true,
                 },
@@ -66,6 +70,7 @@ export function createMentorshipRequest(data) {
                 select: {
                     id: true,
                     name: true,
+                    username: true,
                     email: true,
                     photo: true,
                 },
@@ -74,6 +79,7 @@ export function createMentorshipRequest(data) {
                 select: {
                     id: true,
                     name: true,
+                    username: true,
                     email: true,
                     photo: true,
                 },
@@ -105,6 +111,7 @@ export function updateMentorshipStatus(mentorshipId, data) {
                 select: {
                     id: true,
                     name: true,
+                    username: true,
                     role: true,
                     photo: true,
                 },
@@ -113,6 +120,7 @@ export function updateMentorshipStatus(mentorshipId, data) {
                 select: {
                     id: true,
                     name: true,
+                    username: true,
                     role: true,
                     photo: true,
                 },

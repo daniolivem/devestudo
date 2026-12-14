@@ -37,10 +37,15 @@ export const TECHNOLOGIES = [
 export function normalizeMentor(mentor = {}) {
   const tags = Array.isArray(mentor.mentorTechnologies) ? mentor.mentorTechnologies : [];
   const rating = Number.isFinite(Number(mentor.rating)) ? Number(mentor.rating) : null;
+  const legacySocialUrl = mentor.socialNetwork || '';
+  const legacyLinkedInUrl = /(^|\/\/)([^/]+\.)?linkedin\.com\//i.test(legacySocialUrl);
+  const githubUrl = mentor.githubUrl || (legacyLinkedInUrl ? '' : legacySocialUrl);
+  const linkedinUrl = mentor.linkedinUrl || (legacyLinkedInUrl ? legacySocialUrl : '');
 
   return {
     id: mentor.id,
     name: mentor.name || 'Mentor',
+    username: mentor.username || '',
     email: mentor.email || '',
     role: mentor.role === 'MENTOR' ? 'Mentor' : mentor.role || 'Mentor',
     tags,
@@ -49,12 +54,13 @@ export function normalizeMentor(mentor = {}) {
     sessions: Number(mentor.sessions) || 0,
     evaluations: Number(mentor.evaluations) || 0,
     availability: mentor.availability || 'A combinar',
-    channel: mentor.calendlyUrl || mentor.socialNetwork || 'A combinar',
+    channel: mentor.calendlyUrl || githubUrl || linkedinUrl || 'A combinar',
     calendlyUrl: mentor.calendlyUrl || '',
+    githubUrl,
+    linkedinUrl,
     format: 'Sessão individual',
     instructions: 'Envie sua principal dúvida e links do projeto antes da conversa.',
     photo: mentor.photo || '',
-    socialNetwork: mentor.socialNetwork || '',
     knowledgeLevel: mentor.knowledgeLevel || '',
   };
 }
@@ -69,8 +75,10 @@ export function normalizeMentorship(mentorship = {}) {
     mentorId: mentorship.mentorId,
     studentId: mentorship.studentId,
     mentorName: mentorship.mentor?.name || 'Mentor',
+    mentorUsername: mentorship.mentor?.username || '',
     mentorPhoto: mentorship.mentor?.photo || '',
     studentName: mentorship.student?.name || 'Aluno',
+    studentUsername: mentorship.student?.username || '',
     studentPhoto: mentorship.student?.photo || '',
     mentorEmail: mentorship.mentor?.email || '',
     studentEmail: mentorship.student?.email || '',

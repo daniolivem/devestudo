@@ -49,6 +49,8 @@ describe('normalizeMentor', () => {
     expect(mentor.tags).toEqual(['React']);
     expect(mentor.photo).toBe('https://example.com/ana.jpg');
     expect(mentor.channel).toBe('https://linkedin.com/in/ana');
+    expect(mentor.githubUrl).toBe('');
+    expect(mentor.linkedinUrl).toBe('https://linkedin.com/in/ana');
   });
 });
 

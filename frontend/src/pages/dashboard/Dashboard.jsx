@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import Layout from "../../components/layout/Layout";
 import Button from "../../components/ui/Button";
 import Avatar from "../../components/ui/Avatar";
@@ -76,7 +76,9 @@ export default function Dashboard() {
         <h1 className="page-title">
           {isAdmin ? "Dashboard Administrativo" : (
             <span className="user-name-with-avatar">
-              Bem-vindo(a), <Avatar user={user} size="sm" /> {user.name}
+              Bem-vindo(a), <Link className="text-link user-name-with-avatar" to={`/users/${encodeURIComponent(user.username)}`}>
+                <Avatar user={user} size="sm" /> {user.name}
+              </Link>
             </span>
           )}
         </h1>
@@ -117,7 +119,7 @@ export default function Dashboard() {
                     <article className="user-row" key={item.id}>
                       <Avatar user={item} size="sm" />
                       <div>
-                        <p>{item.name}</p>
+                        <p><Link className="text-link" to={`/users/${encodeURIComponent(item.username)}`}>{item.name}</Link></p>
                         <span className="role-pill">{getRoleLabel(item.role)}</span>
                       </div>
                       <span className={item.isBlocked ? "status-badge status-badge--blocked" : "status-badge"}>
@@ -260,7 +262,9 @@ export default function Dashboard() {
                   <article className="mentor-home-item" key={mentor.id}>
                     <p className="mini-title user-name-with-avatar">
                       <Avatar user={mentor} size="sm" />
-                      {mentor.name}
+                      <Link className="text-link" to={`/users/${encodeURIComponent(mentor.username)}`}>
+                        {mentor.name}
+                      </Link>
                     </p>
                     <div className="chip-list" style={{ marginTop: 10 }}>
                       {mentor.tags.slice(0, 3).map((tag) => (

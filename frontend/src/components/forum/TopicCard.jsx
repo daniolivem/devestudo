@@ -1,10 +1,13 @@
 import Button from "../ui/Button";
 import VoteButton from "./VoteButton";
 import Avatar from "../ui/Avatar";
+import { Link } from "react-router-dom";
 import { formatLastInteraction } from "../../utils/forum";
 
 export default function TopicCard({ topic, isAdmin, isMentor, onOpen, onEdit, onDelete, onUpvote }) {
   const canManage = isAdmin || topic.canManage || (isMentor && topic.createdByCurrentMentor);
+  const author = topic.user || topic.author;
+  const authorName = topic.user?.name || topic.author?.name || topic.author || "Usuário";
 
   function handleKeyboardOpen(e) {
     if (e.key === "Enter" || e.key === " ") {
@@ -19,8 +22,18 @@ export default function TopicCard({ topic, isAdmin, isMentor, onOpen, onEdit, on
         <h2 className="topic-title">{topic.title}</h2>
         <p className="topic-meta">
           <span className="user-name-with-avatar">
-            <Avatar user={topic.user || topic.author} size="sm" />
-            <span>por {topic.user?.name || topic.author?.name || topic.author || 'Usuário'}</span>
+            <Avatar user={author} size="sm" />
+            {author?.username ? (
+              <Link
+                className="text-link user-name-with-avatar"
+                to={`/users/${encodeURIComponent(author.username)}`}
+                onClick={(event) => event.stopPropagation()}
+              >
+                por {authorName}
+              </Link>
+            ) : (
+              <span>por {authorName}</span>
+            )}
           </span>
           <span>•</span>
           <span>Última interação {formatLastInteraction(topic.lastInteractionHours)}</span>

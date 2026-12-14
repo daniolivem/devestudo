@@ -43,6 +43,7 @@ enum MentorshipStatus {
 model User {
   id        String   @id @default(uuid())
   name      String
+  username  String   @unique @db.VarChar(30)
   email     String   @unique
   password  String
   role      Role     @default(STUDENT)
@@ -50,7 +51,9 @@ model User {
   updatedAt DateTime @updatedAt
 
   photo          String?  @db.VarChar(255)
+  bio            String?  @db.VarChar(500)
   socialNetwork  String?  @db.VarChar(255)
+  linkedinUrl    String?  @db.VarChar(255)
   knowledgeLevel String?  @db.VarChar(20)
   interests      String[] @default([])
   availability   String?  @db.VarChar(100)

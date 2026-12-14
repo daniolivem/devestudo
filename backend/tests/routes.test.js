@@ -9,6 +9,7 @@ import { generateToken } from '../src/utils/jwt.js';
 const protectedRoutes = [
     ['GET', '/api/users'],
     ['GET', '/api/profile'],
+    ['GET', '/api/profile/public/test.user'],
     ['PUT', '/api/profile'],
     ['PUT', '/api/profile/password'],
     ['GET', '/api/mentors'],

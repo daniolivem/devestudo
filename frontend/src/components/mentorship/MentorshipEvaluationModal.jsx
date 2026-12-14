@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import Avatar from "../ui/Avatar";
 import Button from "../ui/Button";
 import StarRating from "./StarRating";
@@ -49,8 +50,10 @@ export default function MentorshipEvaluationModal({ mentorship, onClose, onSubmi
           <div>
             <h2 id="mentorship-evaluation-title">Avaliar mentoria</h2>
             <p className="page-subtitle user-name-with-avatar">
-              <Avatar name={mentorship.mentorName} photo={mentorship.mentorPhoto} size="sm" />
-              {mentorship.mentorName}
+              <Link className="text-link user-name-with-avatar" to={`/users/${encodeURIComponent(mentorship.mentorUsername)}`}>
+                <Avatar name={mentorship.mentorName} photo={mentorship.mentorPhoto} size="sm" />
+                {mentorship.mentorName}
+              </Link>
             </p>
           </div>
         </div>

@@ -8,6 +8,18 @@ export function findUserByEmail(email) {
     });
 }
 
+export function findUserByUsername(username) {
+    return prisma.user.findUnique({
+        where: {
+            username,
+        },
+        select: {
+            id: true,
+            username: true,
+        },
+    });
+}
+
 export  function createUser(data) {
     return prisma.user.create({
         data,
@@ -15,6 +27,7 @@ export  function createUser(data) {
         select: {
             id: true,
             name: true,
+            username: true,
             email: true,
             role: true,       
         },

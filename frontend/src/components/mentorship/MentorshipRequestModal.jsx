@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import Avatar from "../ui/Avatar";
 import Button from "../ui/Button";
 
@@ -52,7 +53,10 @@ export default function MentorshipRequestModal({ mentor, onClose, onConfirm, err
         <div className="modal-header">
           <div>
             <h2 id="mentorship-request-title" className="user-name-with-avatar">
-              Solicitar mentoria com <Avatar user={mentor} size="sm" /> {mentor.name}
+              Solicitar mentoria com{" "}
+              <Link className="text-link user-name-with-avatar" to={`/users/${encodeURIComponent(mentor.username)}`}>
+                <Avatar user={mentor} size="sm" /> {mentor.name}
+              </Link>
             </h2>
             <p className="page-subtitle">As sessões acontecem fora da plataforma</p>
           </div>

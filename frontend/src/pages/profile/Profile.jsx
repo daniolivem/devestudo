@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import Layout from "../../components/layout/Layout";
 import Button from "../../components/ui/Button";
 import { useAuthSession } from "../../hooks/useAuthSession";
@@ -246,7 +246,7 @@ function PasswordSection() {
 export default function Profile() {
   const { user, loading: sessionLoading } = useAuthSession();
   const [profile, setProfile] = useState(null);
-  const [form, setForm] = useState({ name: "", photo: "", socialNetwork: "", knowledgeLevel: null, interests: [], availability: null });
+  const [form, setForm] = useState({ name: "", username: "", photo: "", bio: "", githubUrl: "", linkedinUrl: "", knowledgeLevel: null, interests: [], availability: null });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -270,8 +270,11 @@ export default function Profile() {
         setProfile(loadedProfile);
         setForm({
           name: loadedProfile.name || "",
+          username: loadedProfile.username || "",
           photo: loadedProfile.photo || "",
-          socialNetwork: loadedProfile.socialNetwork || "",
+          bio: loadedProfile.bio || "",
+          githubUrl: loadedProfile.socialNetwork || "",
+          linkedinUrl: loadedProfile.linkedinUrl || "",
           knowledgeLevel: loadedProfile.knowledgeLevel,
           interests: loadedProfile.interests || [],
           availability: loadedProfile.availability,
@@ -314,8 +317,13 @@ export default function Profile() {
       return;
     }
 
-    if (!isValidUrl(form.socialNetwork)) {
-      setError("A rede social deve ser uma URL http(s) válida.");
+    if (!isValidUrl(form.githubUrl)) {
+      setError("A URL do GitHub deve ser http(s) válida.");
+      return;
+    }
+
+    if (!isValidUrl(form.linkedinUrl)) {
+      setError("A URL do LinkedIn deve ser http(s) válida.");
       return;
     }
 
@@ -324,9 +332,12 @@ export default function Profile() {
     try {
       const { data } = await api.put("/profile", {
         name: form.name.trim(),
+        username: form.username.trim().toLowerCase(),
+        bio: form.bio.trim(),
         interests: form.interests,
         ...(form.photo ? { photo: form.photo } : {}),
-        ...(form.socialNetwork ? { socialNetwork: form.socialNetwork } : {}),
+        githubUrl: form.githubUrl.trim() || null,
+        linkedinUrl: form.linkedinUrl.trim() || null,
         knowledgeLevel: form.knowledgeLevel,
         availability: form.availability,
       });
@@ -349,6 +360,9 @@ export default function Profile() {
       <header className="page-header">
         <h1 className="page-title">Gerenciamento de Perfil</h1>
         <p className="page-subtitle">Atualize suas informações e preferências</p>
+        <Link className="btn btn--small" to={`/users/${profile?.username || user.username}`}>
+          Visualizar perfil público
+        </Link>
       </header>
 
       {error && <p role="alert">{error}</p>}
@@ -369,6 +383,19 @@ export default function Profile() {
                 />
               </div>
               <div className="input-group">
+                <label>Nome de usuário *</label>
+                <input
+                  value={form.username}
+                  onChange={(e) => setForm((current) => ({ ...current, username: e.target.value }))}
+                  minLength={3}
+                  maxLength={30}
+                  pattern="[a-zA-Z0-9][a-zA-Z0-9._-]{2,29}"
+                  autoCapitalize="none"
+                  required
+                />
+                <span className="mini-meta">Seu nome de usuário único será usado no perfil público.</span>
+              </div>
+              <div className="input-group">
                 <label>E-mail</label>
                 <input value={profile?.email || user.email || ""} readOnly disabled />
               </div>
@@ -381,6 +408,17 @@ export default function Profile() {
                   maxLength={255}
                 />
               </div>
+              <div className="input-group">
+                <label>Biografia</label>
+                <textarea
+                  value={form.bio}
+                  onChange={(e) => setForm((current) => ({ ...current, bio: e.target.value }))}
+                  placeholder="Conte um pouco sobre você..."
+                  rows="4"
+                  maxLength={500}
+                />
+                <span className="mini-meta">{form.bio.length}/500</span>
+              </div>
             </div>
           </section>
 
@@ -388,11 +426,20 @@ export default function Profile() {
             <h2>Redes Sociais</h2>
             <div className="stack">
               <div className="input-group">
-                <label>Rede social (URL)</label>
+                <label>GitHub</label>
                 <input
-                  value={form.socialNetwork}
-                  onChange={(e) => setForm((current) => ({ ...current, socialNetwork: e.target.value }))}
+                  value={form.githubUrl}
+                  onChange={(e) => setForm((current) => ({ ...current, githubUrl: e.target.value }))}
                   placeholder="https://github.com/seu-usuario"
+                  maxLength={255}
+                />
+              </div>
+              <div className="input-group">
+                <label>LinkedIn</label>
+                <input
+                  value={form.linkedinUrl}
+                  onChange={(e) => setForm((current) => ({ ...current, linkedinUrl: e.target.value }))}
+                  placeholder="https://www.linkedin.com/in/seu-usuario"
                   maxLength={255}
                 />
               </div>

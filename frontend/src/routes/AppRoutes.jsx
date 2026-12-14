@@ -10,6 +10,7 @@ import Mentors from "../pages/mentors/Mentors";
 import ForgotPassword from "../pages/auth/ForgotPassword";
 import Register from "../pages/auth/Register";
 import Profile from "../pages/profile/Profile";
+import PublicProfile from "../pages/profile/PublicProfile";
 import Users from "../pages/users/Users";
 import Categories from "../pages/categories/Categories";
 
@@ -25,6 +26,7 @@ export default function AppRoutes() {
         <Route path="/groups" element={<Groups />} />
         <Route path="/mentors" element={<Mentors />} />
         <Route path="/profile" element={<Profile />} />
+        <Route path="/users/:username" element={<PublicProfile />} />
         <Route path="/users" element={<Users />} />
         <Route path="/categories" element={<Categories />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />

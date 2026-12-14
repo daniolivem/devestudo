@@ -5,6 +5,7 @@ export function findAllUsers() {
         select: {
             id: true,
             name: true,
+            username: true,
             photo: true,
             email: true,
             role: true,
@@ -23,10 +24,13 @@ export function updateUserProfile(userId, profileData) {
             select: {
                 id: true,
                 name: true,
+                username: true,
                 email: true,
                 role: true,
                 photo: true,
+                bio: true,
                 socialNetwork: true,
+                linkedinUrl: true,
                 knowledgeLevel: true,
                 interests: true,
                 availability: true,
@@ -45,10 +49,13 @@ export function findUserById(userId) {
         select: {
             id: true,
             name: true,
+            username: true,
             email: true,
             role: true,
             photo: true,
+            bio: true,
             socialNetwork: true,
+            linkedinUrl: true,
             knowledgeLevel: true,
             interests: true,
             availability: true,
@@ -57,6 +64,36 @@ export function findUserById(userId) {
             createdAt: true,
             updatedAt: true
         }
+    });
+}
+
+export function findPublicProfileByUsername(username) {
+    return prisma.user.findUnique({
+        where: {
+            username,
+        },
+        select: {
+            name: true,
+            username: true,
+            role: true,
+            photo: true,
+            bio: true,
+            socialNetwork: true,
+            linkedinUrl: true,
+            knowledgeLevel: true,
+            interests: true,
+            availability: true,
+            mentorTechnologies: true,
+            calendlyUrl: true,
+            mentorSessions: {
+                where: {
+                    status: 'COMPLETED',
+                },
+                select: {
+                    rating: true,
+                },
+            },
+        },
     });
 }
 
@@ -78,6 +115,7 @@ export function createUserByAdmin(data) {
         select: {
             id: true,
             name: true,
+            username: true,
             email: true,
             role: true,
             isBlocked: true,
@@ -96,6 +134,7 @@ export function updateUserByAdmin(userId, data) {
         select: {
             id: true,
             name: true,
+            username: true,
             email: true,
             role: true,
             isBlocked: true,

@@ -10,7 +10,7 @@ import { getRoleLabel } from "../../services/userService";
 import api from "../../services/api";
 
 export default function PublicProfile() {
-  const { userId } = useParams();
+  const { username } = useParams();
   const navigate = useNavigate();
   const { user: sessionUser, loading: sessionLoading } = useAuthSession();
   const [profile, setProfile] = useState(null);
@@ -27,7 +27,7 @@ export default function PublicProfile() {
       setError("");
 
       try {
-        const { data } = await api.get(`/profile/${userId}/public`);
+        const { data } = await api.get(`/profile/public/${encodeURIComponent(username)}`);
         if (active) setProfile(data.user);
       } catch (err) {
         if (active) setError(getErrorMessage(err));
@@ -41,7 +41,7 @@ export default function PublicProfile() {
     return () => {
       active = false;
     };
-  }, [sessionUser, userId]);
+  }, [sessionUser, username]);
 
   if (sessionLoading) return <Layout><p role="status" className="sr-only">Validando sessão…</p></Layout>;
   if (!sessionUser) return <Navigate to="/" replace />;
@@ -62,12 +62,13 @@ export default function PublicProfile() {
         <>
           <section className="card public-profile-card">
             <div className="public-profile-main">
-              <div className="public-profile-title">
-                <h1 className="page-title user-name-with-avatar">
-                  <Avatar user={profile} size="xl" />
-                  {profile.name}
-                </h1>
-                <span className="status-badge">{getRoleLabel(profile.role)}</span>
+              <div className="public-profile-identity">
+                <Avatar user={profile} size="xl" className="public-profile-avatar" />
+                <div className="public-profile-heading">
+                  <p className="public-profile-username">@{profile.username}</p>
+                  <h1 className="page-title">{profile.name}</h1>
+                  <span className="status-badge">{getRoleLabel(profile.role)}</span>
+                </div>
               </div>
 
               {isMentor && (
@@ -101,16 +102,38 @@ export default function PublicProfile() {
                     <strong>Nível:</strong> {profile.knowledgeLevel}
                   </span>
                 )}
-                {profile.socialNetwork && (
-                  <a href={profile.socialNetwork} target="_blank" rel="noreferrer" className="text-link">
-                    Rede social
-                  </a>
-                )}
-                {isMentor && profile.calendlyUrl && (
-                  <a href={profile.calendlyUrl} target="_blank" rel="noreferrer" className="text-link">
-                    Link de agendamento
-                  </a>
-                )}
+                <div className="public-profile-links">
+                  {profile.socialNetwork && (
+                    <a
+                      href={profile.socialNetwork}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn btn--small public-profile-link"
+                    >
+                      GitHub
+                    </a>
+                  )}
+                  {profile.linkedinUrl && (
+                    <a
+                      href={profile.linkedinUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn btn--small public-profile-link"
+                    >
+                      LinkedIn
+                    </a>
+                  )}
+                  {isMentor && profile.calendlyUrl && (
+                    <a
+                      href={profile.calendlyUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn btn--small public-profile-link"
+                    >
+                      Link de agendamento
+                    </a>
+                  )}
+                </div>
               </div>
             </div>
           </section>
