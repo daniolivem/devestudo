@@ -205,3 +205,17 @@ export async function sendMentorshipMessageService(userId, mentorshipId, content
         content: normalizedContent,
     });
 }
+
+async function findMentorshipForParticipant(userId, mentorshipId) {
+    const mentorship = await findMentorshipById(mentorshipId);
+
+    if (!mentorship) {
+        throw fail('Solicitação de mentoria não encontrada', 404);
+    }
+
+    if (mentorship.mentorId !== userId && mentorship.studentId !== userId) {
+        throw fail('Apenas os participantes podem acessar as mensagens desta mentoria', 403);
+    }
+
+    return mentorship;
+}
