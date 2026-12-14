@@ -48,9 +48,9 @@ export function useMentorships() {
     }
   }
 
-  function requestMentorship(mentorId, message) {
+  function requestMentorship(mentorId, message, email) {
     return runAction(
-      () => mentorshipService.createMentorship({ mentorId, message }),
+      () => mentorshipService.createMentorship({ mentorId, message, email }),
       'Solicitação de mentoria enviada com sucesso.',
     );
   }

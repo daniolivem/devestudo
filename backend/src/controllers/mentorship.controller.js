@@ -22,7 +22,8 @@ export async function createMentorshipRequest(req, res, next) {
         const mentorship = await createMentorshipRequestService(
             req.user.id,
             req.body.mentorId,
-            req.body.message
+            req.body.message,
+            req.body.email
         );
 
         return res.status(201).json({

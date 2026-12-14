@@ -21,7 +21,7 @@ export async function listMentorshipsService(userId) {
     return findMentorshipsForUser(userId);
 }
 
-export async function createMentorshipRequestService(studentId, mentorId, message) {
+export async function createMentorshipRequestService(studentId, mentorId, message, email) {
     if (!studentId || !mentorId) {
         throw fail('Aluno e mentor são obrigatórios', 400);
     }
@@ -31,6 +31,7 @@ export async function createMentorshipRequestService(studentId, mentorId, messag
     }
 
     const normalizedMessage = typeof message === 'string' ? message.trim() : null;
+    const normalizedEmail = email ? email.trim() : '';
 
     if (normalizedMessage && normalizedMessage.length > 500) {
         throw fail('A mensagem da mentoria deve ter no máximo 500 caracteres', 400);

@@ -3,6 +3,7 @@ import Button from "../ui/Button";
 
 export default function MentorshipRequestModal({ mentor, onClose, onConfirm, error = "", loading = false }) {
   const [message, setMessage] = useState("");
+  const [email, setEmail] = useState("");
   const [localError, setLocalError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -15,10 +16,15 @@ export default function MentorshipRequestModal({ mentor, onClose, onConfirm, err
       return;
     }
 
+    if (!email || !email.includes("@")) {
+      setLocalError("Informe um e-mail válido para contato.");
+      return;
+    }
+
     setSubmitting(true);
 
     try {
-      await onConfirm(message.trim());
+      await onConfirm(message.trim(), email);
     } catch {
       // A mensagem de erro da API é recebida pela prop error.
     } finally {
@@ -71,6 +77,18 @@ export default function MentorshipRequestModal({ mentor, onClose, onConfirm, err
         </div>
 
         <form className="modal-form" onSubmit={handleSubmit}>
+          <div className="input-group">
+            <label>E-mail para contato</label>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="exemplo@email.com"
+              required
+            />
+            <span className="mini-meta">{email.length}</span>
+          </div>
+
           <div className="input-group">
             <label>Mensagem para o mentor</label>
             <textarea

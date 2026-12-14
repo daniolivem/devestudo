@@ -90,9 +90,9 @@ export default function Mentors() {
   if (sessionLoading) return <Layout><p role="status">Validando sessão…</p></Layout>;
   if (!user) return <Navigate to="/" replace />;
 
-  async function handleRequestMentorship(message) {
+  async function handleRequestMentorship(message, email) {
     try {
-      await requestMentorship(selectedMentor.id, message);
+      await requestMentorship(selectedMentor.id, message, email);
       setSelectedMentor(null);
     } catch {
       // actionError já exibe a mensagem no modal.

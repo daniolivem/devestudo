@@ -92,8 +92,8 @@ export const listMentorships = async () => {
   return (Array.isArray(data) ? data : []).map(normalizeMentorship);
 };
 
-export const createMentorship = async ({ mentorId, message }) =>
-  (await api.post('/mentorships', { mentorId, message })).data;
+export const createMentorship = async ({ mentorId, message, email }) =>
+  (await api.post('/mentorships', { mentorId, message, email })).data;
 
 export const updateMentorshipStatus = async (mentorshipId, status) =>
   (await api.patch(`/mentorships/${mentorshipId}/status`, { status })).data;
