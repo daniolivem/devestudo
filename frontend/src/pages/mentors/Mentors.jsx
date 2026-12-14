@@ -303,6 +303,11 @@ export default function Mentors() {
                     Cancelar
                   </Button>
                 )}
+                {mentorship.status === "APPROVED" && (
+                  <Button className="btn--small" onClick={() => setChatMentorship(mentorship)}>
+                    Mensagens
+                  </Button>
+                )}
                 {mentorship.canEvaluate && !mentorship.wasEvaluated && (
                   <Button className="btn--primary btn--small" onClick={() => openEvaluation(mentorship)}>
                     Avaliar
