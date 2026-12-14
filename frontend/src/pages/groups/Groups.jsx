@@ -132,7 +132,7 @@ export default function Groups() {
     setEditingGroup(group);
   }
 
-  if (sessionLoading) return <Layout><p role="status">Validando sessão…</p></Layout>;
+  if (sessionLoading) return <Layout><p role="status" className="sr-only">Validando sessão…</p></Layout>;
   if (!user) return <Navigate to="/" replace />;
 
   return (

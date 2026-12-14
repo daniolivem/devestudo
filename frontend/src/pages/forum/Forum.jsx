@@ -57,7 +57,7 @@ export default function Forum() {
   }
   function openTopic(topic) { navigate(`/forum/${topic.id}`); }
 
-  if (sessionLoading) return <Layout><p role="status">Validando sessão…</p></Layout>;
+  if (sessionLoading) return <Layout><p role="status" className="sr-only">Validando sessão…</p></Layout>;
   if (!sessionUser) return <Navigate to="/" replace />;
 
   return <Layout>

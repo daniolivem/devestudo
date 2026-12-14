@@ -162,7 +162,7 @@ export default function Categories() {
     setCurrentPage((page) => Math.min(page, Math.max(1, Math.ceil((categories.length - 1) / itemsPerPage))));
   }
 
-  if (sessionLoading) return <Layout><p role="status">Validando sessão…</p></Layout>;
+  if (sessionLoading) return <Layout><p role="status" className="sr-only">Validando sessão…</p></Layout>;
   if (!user) return <Navigate to="/" replace />;
   if (user.role !== "ADMIN") return <Navigate to="/dashboard" replace />;
 

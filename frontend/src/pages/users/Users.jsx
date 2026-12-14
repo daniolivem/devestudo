@@ -241,7 +241,7 @@ export default function Users() {
     setCurrentPage((page) => Math.min(page, Math.max(1, Math.ceil((users.length - 1) / usersPerPage))));
   }
 
-  if (sessionLoading) return <Layout><p role="status">Validando sessão…</p></Layout>;
+  if (sessionLoading) return <Layout><p role="status" className="sr-only">Validando sessão…</p></Layout>;
   if (!sessionUser) return <Navigate to="/" replace />;
   if (sessionUser.role !== "ADMIN") return <Navigate to="/dashboard" replace />;
 

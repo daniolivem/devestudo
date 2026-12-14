@@ -41,7 +41,7 @@ export default function Topic() {
   async function handleDeleteReply(reply) { setBusy(true); try { await forum.deleteReply(reply.id); await load(); } catch(err) { setError(forum.getErrorMessage(err)); } finally { setBusy(false); } }
   async function handleVote(item, kind) { try { if (item.hasVoted) { if (kind==='thread') await forum.removeThreadVote(item.id); else await forum.removeReplyVote(item.id); } else if (kind==='thread') await forum.voteOnThread(item.id); else await forum.voteOnReply(item.id); await load(); } catch(err) { setError(forum.getErrorMessage(err)); } }
 
-  if (sessionLoading || loading) return <Layout><p role="status">Validando sessão e carregando tópico…</p></Layout>;
+  if (sessionLoading || loading) return <Layout><p role="status" className="sr-only">Validando sessão e carregando tópico…</p></Layout>;
   if (!sessionUser) return <Navigate to="/" replace />;
   if (!topic) return <Layout><Button onClick={() => navigate('/forum')}>Voltar ao fórum</Button><p role="alert">{error || 'Tópico não encontrado.'}</p></Layout>;
   const canManageTopic = isAdmin || topic.userId === sessionUser?.id;
