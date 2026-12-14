@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import Layout from "../../components/layout/Layout";
 import Button from "../../components/ui/Button";
+import Avatar from "../../components/ui/Avatar";
 import MentorCard from "../../components/mentorship/MentorCard";
 import MentorshipEvaluationModal from "../../components/mentorship/MentorshipEvaluationModal";
 import MentorshipRequestModal from "../../components/mentorship/MentorshipRequestModal";
@@ -25,15 +26,24 @@ function StatusBadge({ status }) {
 function MentorshipRow({ mentorship, perspective = "student", children }) {
   const info = mentorship.statusInfo || mentorshipStatus[mentorship.status] || mentorshipStatus.REQUESTED;
   const title = perspective === "mentor" ? mentorship.studentName : mentorship.mentorName;
-  const counterpart =
-    perspective === "mentor" ? `Mentor: ${mentorship.mentorName}` : `Aluno: ${mentorship.studentName}`;
+  const titlePhoto = perspective === "mentor" ? mentorship.studentPhoto : mentorship.mentorPhoto;
+  const counterpartName = perspective === "mentor" ? mentorship.mentorName : mentorship.studentName;
+  const counterpartPhoto = perspective === "mentor" ? mentorship.mentorPhoto : mentorship.studentPhoto;
+  const counterpartRole = perspective === "mentor" ? "Mentor:" : "Aluno:";
 
   return (
     <article className="mentorship-row">
       <div>
-        <h3>{title}</h3>
+        <h3 className="user-name-with-avatar">
+          <Avatar name={title} photo={titlePhoto} size="sm" />
+          {title}
+        </h3>
         <p className="mini-meta">
-          {counterpart} • Solicitada em {formatDate(mentorship.createdAt)}
+          <span className="user-name-with-avatar">
+            {counterpartRole} <Avatar name={counterpartName} photo={counterpartPhoto} size="sm" />
+            {counterpartName}
+          </span>
+          {" "}• Solicitada em {formatDate(mentorship.createdAt)}
         </p>
         {mentorship.message && <p className="mentorship-message">“{mentorship.message}”</p>}
         {perspective === "mentor" && mentorship.contactEmail && (
@@ -186,7 +196,10 @@ export default function Mentors() {
               <article className="admin-mentor-row" key={mentor.id}>
                 <div>
                   <div className="admin-mentor-name-row">
-                    <h3>{mentor.name}</h3>
+                    <h3 className="user-name-with-avatar">
+                      <Avatar user={mentor} size="sm" />
+                      {mentor.name}
+                    </h3>
                     <span className="status-badge">Ativo</span>
                   </div>
                   <p className="mini-meta">{mentor.email}</p>
@@ -353,7 +366,10 @@ export default function Mentors() {
             {evaluableMentorships.map((mentorship) => (
               <div className="mentorship-row" key={mentorship.id}>
                 <div>
-                  <h3>{mentorship.mentorName}</h3>
+                  <h3 className="user-name-with-avatar">
+                    <Avatar name={mentorship.mentorName} photo={mentorship.mentorPhoto} size="sm" />
+                    {mentorship.mentorName}
+                  </h3>
                   <p className="mini-meta">Solicitada em {formatDate(mentorship.createdAt)}</p>
                 </div>
                 <Button className="btn--primary btn--small" onClick={() => openEvaluation(mentorship)}>

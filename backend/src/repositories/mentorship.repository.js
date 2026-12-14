@@ -11,6 +11,7 @@ export function findMentorshipById(mentorshipId) {
                     id: true,
                     name: true,
                     role: true,
+                    photo: true,
                 },
             },
             student: {
@@ -18,6 +19,7 @@ export function findMentorshipById(mentorshipId) {
                     id: true,
                     name: true,
                     role: true,
+                    photo: true,
                 },
             },
         },
@@ -38,6 +40,7 @@ export function findMentorshipsForUser(userId) {
                     id: true,
                     name: true,
                     email: true,
+                    photo: true,
                 },
             },
             student: {
@@ -45,6 +48,7 @@ export function findMentorshipsForUser(userId) {
                     id: true,
                     name: true,
                     email: true,
+                    photo: true,
                 },
             },
         },
@@ -63,6 +67,7 @@ export function createMentorshipRequest(data) {
                     id: true,
                     name: true,
                     email: true,
+                    photo: true,
                 },
             },
             student: {
@@ -70,6 +75,7 @@ export function createMentorshipRequest(data) {
                     id: true,
                     name: true,
                     email: true,
+                    photo: true,
                 },
             },
         },
@@ -100,6 +106,7 @@ export function updateMentorshipStatus(mentorshipId, data) {
                     id: true,
                     name: true,
                     role: true,
+                    photo: true,
                 },
             },
             student: {
@@ -107,6 +114,7 @@ export function updateMentorshipStatus(mentorshipId, data) {
                     id: true,
                     name: true,
                     role: true,
+                    photo: true,
                 },
             },
         },

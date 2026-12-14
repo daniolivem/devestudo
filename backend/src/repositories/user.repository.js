@@ -5,6 +5,7 @@ export function findAllUsers() {
         select: {
             id: true,
             name: true,
+            photo: true,
             email: true,
             role: true,
             createdAt: true,

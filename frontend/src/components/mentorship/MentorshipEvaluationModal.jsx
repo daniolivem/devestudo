@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Avatar from "../ui/Avatar";
 import Button from "../ui/Button";
 import StarRating from "./StarRating";
 
@@ -47,7 +48,10 @@ export default function MentorshipEvaluationModal({ mentorship, onClose, onSubmi
         <div className="modal-header">
           <div>
             <h2 id="mentorship-evaluation-title">Avaliar mentoria</h2>
-            <p className="page-subtitle">{mentorship.mentorName}</p>
+            <p className="page-subtitle user-name-with-avatar">
+              <Avatar name={mentorship.mentorName} photo={mentorship.mentorPhoto} size="sm" />
+              {mentorship.mentorName}
+            </p>
           </div>
         </div>
 

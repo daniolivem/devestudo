@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import Layout from "../../components/layout/Layout";
 import Button from "../../components/ui/Button";
+import Avatar from "../../components/ui/Avatar";
 import Pagination from "../../components/ui/Pagination";
 import { useAuthSession } from "../../hooks/useAuthSession";
 import * as userService from "../../services/userService";
@@ -281,7 +282,7 @@ export default function Users() {
             {visibleUsers.map((user) => (
               <article className="users-table-row" key={user.id}>
                 <div className="user-identity">
-                  <span className="avatar" />
+                  <Avatar user={user} size="sm" />
                   <div>
                     <h2>{user.name}</h2>
                     <p className="mini-meta">{user.email}</p>

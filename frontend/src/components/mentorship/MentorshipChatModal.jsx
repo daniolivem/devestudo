@@ -98,7 +98,12 @@ export default function MentorshipChatModal({ mentorship, currentUserId, onClose
             <h2 id="mentorship-chat-title">Mensagens da mentoria</h2>
             <p className="page-subtitle">
               Conversa com{" "}
-              <Link className="text-link" to={`/users/${counterpartId}`}>
+              <Link className="text-link user-name-with-avatar" to={`/users/${counterpartId}`}>
+                <Avatar
+                  name={counterpartName}
+                  photo={isMentor ? mentorship.studentPhoto : mentorship.mentorPhoto}
+                  size="sm"
+                />
                 {counterpartName}
               </Link>
             </p>
@@ -127,13 +132,16 @@ export default function MentorshipChatModal({ mentorship, currentUserId, onClose
 
           {messages.map((message) => {
             const own = message.senderId === currentUserId || message.sender?.id === currentUserId;
+            const senderName = message.sender?.name || "Participante";
 
             return (
               <article className={own ? "chat-message chat-message--own" : "chat-message"} key={message.id}>
-                {!own && <Avatar user={message.sender} size="sm" />}
                 <div className="chat-bubble">
                   <div className="chat-bubble-head">
-                    <strong>{own ? "Você" : message.sender?.name || "Participante"}</strong>
+                    <span className="chat-sender">
+                      <Avatar user={message.sender} size="sm" />
+                      <strong>{senderName}</strong>
+                    </span>
                     <span className="mini-meta">{formatTime(message.createdAt)}</span>
                   </div>
                   <p>{message.content}</p>

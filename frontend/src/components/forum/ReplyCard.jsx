@@ -1,12 +1,16 @@
 import Button from "../ui/Button";
 import VoteButton from "./VoteButton";
+import Avatar from "../ui/Avatar";
 
 export default function ReplyCard({ reply, isAdmin, onDelete, onUpvote }) {
   return (
     <article className="card reply-card">
       <div className="reply-header">
         <div>
-          <strong>{reply.author?.name || reply.author || 'Usuário'}</strong>
+          <span className="user-name-with-avatar">
+            <Avatar user={reply.user || reply.author} size="sm" />
+            <strong>{reply.user?.name || reply.author?.name || reply.author || 'Usuário'}</strong>
+          </span>
           <p className="mini-meta">{reply.time}</p>
         </div>
         <div className="reply-actions">

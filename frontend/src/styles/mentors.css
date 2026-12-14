@@ -298,6 +298,19 @@ button.star {
   margin-bottom: 4px;
 }
 
+.chat-sender {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.chat-sender .avatar {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+}
+
 .chat-bubble-head strong {
   font-size: 13px;
 }

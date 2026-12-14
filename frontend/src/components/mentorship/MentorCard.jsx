@@ -1,10 +1,14 @@
 import Button from "../ui/Button";
+import Avatar from "../ui/Avatar";
 import StarRating from "./StarRating";
 
 export default function MentorCard({ mentor, onSchedule }) {
   return (
     <article className="card mentor-card">
-      <h2>{mentor.name}</h2>
+      <h2 className="user-name-with-avatar">
+        <Avatar user={mentor} size="sm" />
+        {mentor.name}
+      </h2>
       <p className="mentor-copy">{mentor.role}</p>
       <div className="mentor-card-tags">
         {mentor.tags.length > 0 ? (

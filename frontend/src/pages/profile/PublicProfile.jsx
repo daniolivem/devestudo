@@ -61,11 +61,12 @@ export default function PublicProfile() {
       {profile && (
         <>
           <section className="card public-profile-card">
-            <Avatar user={profile} size="xl" />
-
             <div className="public-profile-main">
               <div className="public-profile-title">
-                <h1 className="page-title">{profile.name}</h1>
+                <h1 className="page-title user-name-with-avatar">
+                  <Avatar user={profile} size="xl" />
+                  {profile.name}
+                </h1>
                 <span className="status-badge">{getRoleLabel(profile.role)}</span>
               </div>
 

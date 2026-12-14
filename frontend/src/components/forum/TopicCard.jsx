@@ -1,5 +1,6 @@
 import Button from "../ui/Button";
 import VoteButton from "./VoteButton";
+import Avatar from "../ui/Avatar";
 import { formatLastInteraction } from "../../utils/forum";
 
 export default function TopicCard({ topic, isAdmin, isMentor, onOpen, onEdit, onDelete, onUpvote }) {
@@ -17,7 +18,10 @@ export default function TopicCard({ topic, isAdmin, isMentor, onOpen, onEdit, on
       <div>
         <h2 className="topic-title">{topic.title}</h2>
         <p className="topic-meta">
-          <span>por {topic.author?.name || topic.author || 'Usuário'}</span>
+          <span className="user-name-with-avatar">
+            <Avatar user={topic.user || topic.author} size="sm" />
+            <span>por {topic.user?.name || topic.author?.name || topic.author || 'Usuário'}</span>
+          </span>
           <span>•</span>
           <span>Última interação {formatLastInteraction(topic.lastInteractionHours)}</span>
           <span>•</span>

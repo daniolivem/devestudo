@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import Layout from "../../components/layout/Layout";
 import Button from "../../components/ui/Button";
+import Avatar from "../../components/ui/Avatar";
 import { useAuthSession } from "../../hooks/useAuthSession";
 import { listGroups, normalizeGroup } from "../../services/groupService";
 import { listTopics } from "../../services/forumService";
@@ -73,7 +74,11 @@ export default function Dashboard() {
     <Layout>
       <header className="page-header">
         <h1 className="page-title">
-          {isAdmin ? "Dashboard Administrativo" : `Bem-vindo(a), ${user.name}`}
+          {isAdmin ? "Dashboard Administrativo" : (
+            <span className="user-name-with-avatar">
+              Bem-vindo(a), <Avatar user={user} size="sm" /> {user.name}
+            </span>
+          )}
         </h1>
         <p className="page-subtitle">
           {isAdmin
@@ -110,7 +115,7 @@ export default function Dashboard() {
                 ) : (
                   data.users.slice(0, 5).map((item) => (
                     <article className="user-row" key={item.id}>
-                      <span className="avatar" />
+                      <Avatar user={item} size="sm" />
                       <div>
                         <p>{item.name}</p>
                         <span className="role-pill">{getRoleLabel(item.role)}</span>
@@ -253,7 +258,10 @@ export default function Dashboard() {
               ) : (
                 data.mentors.slice(0, 5).map((mentor) => (
                   <article className="mentor-home-item" key={mentor.id}>
-                    <p className="mini-title">{mentor.name}</p>
+                    <p className="mini-title user-name-with-avatar">
+                      <Avatar user={mentor} size="sm" />
+                      {mentor.name}
+                    </p>
                     <div className="chip-list" style={{ marginTop: 10 }}>
                       {mentor.tags.slice(0, 3).map((tag) => (
                         <span className="chip" key={tag}>

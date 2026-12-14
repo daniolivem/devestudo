@@ -40,12 +40,14 @@ describe('normalizeMentor', () => {
       name: 'Ana',
       rating: '4.5',
       mentorTechnologies: ['React'],
+      photo: 'https://example.com/ana.jpg',
       socialNetwork: 'https://linkedin.com/in/ana',
     });
 
     expect(mentor.rating).toBe(4.5);
     expect(mentor.hasRating).toBe(true);
     expect(mentor.tags).toEqual(['React']);
+    expect(mentor.photo).toBe('https://example.com/ana.jpg');
     expect(mentor.channel).toBe('https://linkedin.com/in/ana');
   });
 });
@@ -57,18 +59,25 @@ describe('normalizeMentorship', () => {
       status: 'APPROVED',
       message: 'Quero aprender React',
       email: 'aluno@email.com',
+      mentor: { name: 'Ana', photo: 'https://example.com/ana.jpg' },
+      student: { name: 'Bia', photo: 'https://example.com/bia.jpg' },
     });
 
     expect(mentorship.statusInfo.label).toBe('Aprovada');
     expect(mentorship.canEvaluate).toBe(true);
     expect(mentorship.message).toBe('Quero aprender React');
     expect(mentorship.contactEmail).toBe('aluno@email.com');
+    expect(mentorship.mentorPhoto).toBe('https://example.com/ana.jpg');
+    expect(mentorship.studentPhoto).toBe('https://example.com/bia.jpg');
   });
 });
 
 describe('normalizeUser', () => {
   it('deriva o status a partir de isBlocked', () => {
-    expect(normalizeUser({ id: 'u1', isBlocked: true }).status).toBe('Bloqueado');
+    expect(normalizeUser({ id: 'u1', isBlocked: true, photo: 'https://example.com/user.jpg' })).toMatchObject({
+      status: 'Bloqueado',
+      photo: 'https://example.com/user.jpg',
+    });
     expect(normalizeUser({ id: 'u2' }).status).toBe('Ativo');
   });
 });
