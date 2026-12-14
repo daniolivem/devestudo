@@ -26,9 +26,15 @@ export default function ReplyCard({ reply, isAdmin, onDelete, onUpvote }) {
           <p className="mini-meta">{formatForumDate(reply.time)}</p>
         </div>
         <div className="reply-actions">
-          <VoteButton count={reply.votes} hasVoted={reply.hasVoted} compact onClick={onUpvote} label="" />
+          <VoteButton
+            count={reply.votes}
+            hasVoted={reply.hasVoted}
+            compact
+            onClick={onUpvote}
+            label="Votar na resposta"
+          />
           {isAdmin && (
-            <Button className="btn--small" onClick={onDelete}>
+            <Button className="btn--small btn--danger" onClick={onDelete}>
               Excluir resposta
             </Button>
           )}

@@ -74,6 +74,7 @@ export default function TopicCard({ topic, isAdmin, isMentor, canVote = true, on
           <VoteButton
             count={topic.votes}
             hasVoted={topic.hasVoted}
+            label="Votar no tópico"
             onClick={(e) => {
               e.stopPropagation();
               onUpvote(topic.id);
@@ -92,7 +93,7 @@ export default function TopicCard({ topic, isAdmin, isMentor, canVote = true, on
               {isAdmin ? "Moderar" : "Abrir"}
             </Button>
             <Button
-              className="btn--small"
+              className="btn--small btn--danger"
               onClick={(e) => {
                 e.stopPropagation();
                 onEdit(topic);

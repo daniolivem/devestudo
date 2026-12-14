@@ -91,11 +91,11 @@ export default function Forum() {
   }
   function openTopic(topic) { navigate(`/forum/${topic.id}`); }
 
-  if (sessionLoading) return <Layout><p role="status" className="sr-only">Validando sessão…</p></Layout>;
+  if (sessionLoading) return <Layout className="forum-page"><p role="status" className="sr-only">Validando sessão…</p></Layout>;
   if (!sessionUser) return <Navigate to="/" replace />;
 
   return (
-    <Layout>
+    <Layout className="forum-page">
       <header className="page-header forum-header">
         <div>
           <h1 className="page-title">{isAdmin ? 'Moderação de Fórum' : 'Fórum Temático'}</h1>
@@ -156,12 +156,17 @@ export default function Forum() {
       </div>
 
       <div className="chip-list forum-tag-filter" aria-label="Filtrar por tecnologia">
-        <Button className={`btn--small ${!tag ? 'btn--primary' : ''}`} onClick={() => { setTag(''); setCurrentPage(1); }}>
+        <Button
+          className={`btn--small forum-filter-chip ${!tag ? 'is-active' : ''}`}
+          aria-pressed={!tag}
+          onClick={() => { setTag(''); setCurrentPage(1); }}
+        >
           Todas
         </Button>
         {tags.map((item) => (
           <Button
-            className={`btn--small ${tag === item ? 'btn--primary' : ''}`}
+            className={`btn--small forum-filter-chip ${tag === item ? 'is-active' : ''}`}
+            aria-pressed={tag === item}
             key={item}
             onClick={() => {
               setTag(tag === item ? '' : item);

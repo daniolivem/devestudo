@@ -245,12 +245,12 @@ export default function Topic() {
   }
 
   if (sessionLoading || loading || loadedTopicId !== id) {
-    return <Layout><p role="status" className="sr-only">Validando sessão e carregando tópico…</p></Layout>;
+    return <Layout className="forum-page"><p role="status" className="sr-only">Validando sessão e carregando tópico…</p></Layout>;
   }
   if (!sessionUser) return <Navigate to="/" replace />;
   if (!topic) {
     return (
-      <Layout>
+      <Layout className="forum-page">
         <BackButton label="Voltar ao fórum" onClick={() => navigate('/forum')} />
         <p role="alert">{error || 'Tópico não encontrado.'}</p>
       </Layout>
@@ -263,7 +263,7 @@ export default function Topic() {
   const authorName = author?.name || 'Usuário';
 
   return (
-    <Layout>
+    <Layout className="forum-page">
       <header className="page-header topic-detail-header">
         <BackButton label="Voltar ao fórum" onClick={() => navigate('/forum')} />
       </header>
@@ -283,7 +283,7 @@ export default function Topic() {
                 {topic.resolved ? 'Reabrir tópico' : 'Marcar como resolvido'}
               </Button>
               <Button className="btn--small" disabled={busy} onClick={() => setIsEditing(true)}>Editar</Button>
-              <Button className="btn--small" disabled={busy} onClick={handleDeleteTopic}>Excluir tópico</Button>
+              <Button className="btn--small btn--danger" disabled={busy} onClick={handleDeleteTopic}>Excluir tópico</Button>
             </div>
           )}
         </div>
@@ -304,6 +304,7 @@ export default function Topic() {
             <VoteButton
               count={topic.votes || 0}
               hasVoted={topic.hasVoted}
+              label="Votar no tópico"
               inline
               onClick={() => handleVote(topic, 'thread')}
             />
