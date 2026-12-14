@@ -3,7 +3,6 @@ import { Link, Navigate } from "react-router-dom";
 import Layout from "../../components/layout/Layout";
 import Button from "../../components/ui/Button";
 import MentorCard from "../../components/mentorship/MentorCard";
-import MentorshipChatModal from "../../components/mentorship/MentorshipChatModal";
 import MentorshipEvaluationModal from "../../components/mentorship/MentorshipEvaluationModal";
 import MentorshipRequestModal from "../../components/mentorship/MentorshipRequestModal";
 import StarRating from "../../components/mentorship/StarRating";
@@ -87,9 +86,8 @@ export default function Mentors() {
   } = useMentorships();
   const [selectedMentor, setSelectedMentor] = useState(null);
   const [evaluationMentorship, setEvaluationMentorship] = useState(null);
-  const [chatMentorship, setChatMentorship] = useState(null);
 
-  if (sessionLoading) return <Layout><p role="status" className="sr-only">Validando sessão…</p></Layout>;
+  if (sessionLoading) return <Layout><p role="status">Validando sessão…</p></Layout>;
   if (!user) return <Navigate to="/" replace />;
 
   async function handleRequestMentorship(message) {
@@ -253,11 +251,9 @@ export default function Mentors() {
                         Recusar
                       </Button>
                     </div>
-                  ) : mentorship.status === "APPROVED" ? (
-                    <Button className="btn--small" onClick={() => setChatMentorship(mentorship)}>
-                      Mensagens
-                    </Button>
-                  ) : null}
+                  ) : (
+                    <p className="mini-meta">{mentorship.statusInfo.description}</p>
+                  )}
                 </MentorshipRow>
               ))}
             </div>
@@ -301,11 +297,6 @@ export default function Mentors() {
                     onClick={() => handleStatus(mentorship.id, "CANCELLED")}
                   >
                     Cancelar
-                  </Button>
-                )}
-                {mentorship.status === "APPROVED" && (
-                  <Button className="btn--small" onClick={() => setChatMentorship(mentorship)}>
-                    Mensagens
                   </Button>
                 )}
                 {mentorship.canEvaluate && !mentorship.wasEvaluated && (
@@ -379,14 +370,6 @@ export default function Mentors() {
           onSubmit={handleEvaluate}
           error={actionError}
           loading={actionLoading}
-        />
-      )}
-
-      {chatMentorship && (
-        <MentorshipChatModal
-          mentorship={chatMentorship}
-          currentUserId={user.id}
-          onClose={() => setChatMentorship(null)}
         />
       )}
     </Layout>
