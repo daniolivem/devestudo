@@ -98,6 +98,17 @@ export const createMentorship = async ({ mentorId, message }) =>
 export const updateMentorshipStatus = async (mentorshipId, status) =>
   (await api.patch(`/mentorships/${mentorshipId}/status`, { status })).data;
 
+export const listMentorshipMessages = async (mentorshipId) => {
+  const { data } = await api.get(`/mentorships/${mentorshipId}/messages`);
+  return {
+    ...data,
+    messages: Array.isArray(data.messages) ? data.messages : [],
+  };
+};
+
+export const sendMentorshipMessage = async (mentorshipId, content) =>
+  (await api.post(`/mentorships/${mentorshipId}/messages`, { content })).data;
+
 // Rota de compatibilidade da Sprint 4: POST /mentorias/avaliar
 export const evaluateMentorship = async (mentorshipId, { rating, comment }) =>
   (await api.post('/mentorias/avaliar', { mentorshipId, rating, comment })).data;
