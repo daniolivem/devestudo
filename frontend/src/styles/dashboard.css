@@ -143,11 +143,27 @@
 }
 
 .avatar {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  overflow: hidden;
   width: 34px;
   height: 34px;
   border-radius: 50%;
   border: 1px solid var(--line-strong);
   background: linear-gradient(135deg, #dffaf6, #dfe9ff);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  object-fit: cover;
+  vertical-align: middle;
+}
+
+.avatar--fallback {
+  background: linear-gradient(135deg, #e5faf7, #e7edff);
 }
 
 .role-pill {
