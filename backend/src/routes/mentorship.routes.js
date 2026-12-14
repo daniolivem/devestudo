@@ -6,6 +6,8 @@ import {
     evaluateMentorship,
     getMentorships,
     updateMentorshipStatus,
+    getMentorshipMessages,
+    createMentorshipMessage,
 } from '../controllers/mentorship.controller.js';
 
 const router = Router();
@@ -67,14 +69,60 @@ router.post('/', authMiddleware, authorizeRoles('STUDENT'), createMentorshipRequ
  *       403:
  *         description: Apenas o mentor pode aprovar a mentoria
  */
-router.patch(':id/status', authMiddleware, updateMentorshipStatus);
+router.patch('/:id/status', authMiddleware, updateMentorshipStatus);
 
-    /**
-     * @swagger
-     * /api/mentorships/{id}/messages:\n *   get:\n *     summary: Lista as mensagens trocadas na mentoria\n     *     tags: [Mentorias]\n     *     security: [{ bearerAuth: [] }]\n     *     parameters:\n *       - in: path\n *         name: id\n *         required: true\n *         schema: { type: string, format: uuid }\n     *     responses:\n *       200: { description: Mensagens da mentoria }\n *       403: { description: Apenas participantes podem acessar }\n *       404: { description: Mentoria nao encontrada }\n */\n    router.get(':id/messages', authMiddleware, getMentorshipMessages);
+/**
+ * @swagger
+ * /api/mentorships/{id}/messages:
+ *   get:
+ *     summary: Lista as mensagens trocadas na mentoria
+ *     tags: [Mentorias]
+ *     security: [{ bearerAuth: [] }]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: string, format: uuid }
+ *     responses:
+ *       200:
+ *         description: Mensagens da mentoria
+ *       403:
+ *         description: Apenas participantes podem acessar
+ *       404:
+ *         description: Mentoria nao encontrada
+ */
+router.get('/:id/messages', authMiddleware, getMentorshipMessages);
 
-    /**
-     * @swagger\n     * /api/mentorships/{id}/messages:\n     *   post:\n     *     summary: Envia uma mensagem para o outro participante da mentoria\n     *     tags: [Mentorias]\n     *     security: [{ bearerAuth: [] }]\n     *     parameters:\n       - in: path\n         name: id\n         required: true\n         schema: { type: string, format: uuid }\n     *     requestBody:\n       required: true\n       content:\n         application/json:\n           schema:\n           type: object\n             required: [content]\n             properties:\n               content:\n                 type: string\n                 maxLength: 1000\n     *     responses:\n       *       201: { description: Mensagem enviada }\n       *       409: { description: Mensagens bloqueadas para o status atual }\n */\n    router.post(':id/messages', authMiddleware, createMentorshipMessage);
+/**
+ * @swagger
+ * /api/mentorships/{id}/messages:
+ *   post:
+ *     summary: Envia uma mensagem para o outro participante da mentoria
+ *     tags: [Mentorias]
+ *     security: [{ bearerAuth: [] }]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: string, format: uuid }
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [content]
+ *             properties:
+ *               content:
+ *                 type: string
+ *                 maxLength: 1000
+ *     responses:
+ *       201:
+ *         description: Mensagem enviada
+ *       409:
+ *         description: Mensagens bloqueadas para o status atual
+ */
+router.post('/:id/messages', authMiddleware, createMentorshipMessage);
 
 /**
  * @swagger
