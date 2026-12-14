@@ -166,7 +166,7 @@ Para mais detalhes, consulte a [documentação oficial do Vite](https://vitejs.d
 
 - **Usuário** → **Thread** (1:N)
 - **Thread** → **Resposta** (1:N)
-- **Resposta** possui campo `votes` para contagem de votos
+- **Thread** e **Resposta** possuem votos individuais (`ThreadVote` e `ReplyVote`)
 
 
 #### Regras obrigatórias:
@@ -177,9 +177,13 @@ Para mais detalhes, consulte a [documentação oficial do Vite](https://vitejs.d
 
 #### Sistema de votos (OBRIGATÓRIO):
 
-- Votos são aplicados em respostas
-- Cada resposta possui contagem de votos 
-- Deve impedir múltiplos votos indevidos pelo mesmo usuário
+- Votos são registrados individualmente em tópicos e respostas, associados ao usuário autenticado
+- Cada usuário pode votar uma vez em cada tópico ou resposta; a chave composta no banco impede duplicidade
+- Alunos, mentores e administradores autenticados podem responder e votar
+- Apenas o autor ou um administrador pode excluir uma resposta
+- Apenas o autor ou um administrador pode editar/excluir um tópico; mentores podem gerenciar os próprios tópicos
+- A API deriva o usuário e a role do token validado e consulta a role atual no banco
+- Parâmetros de URL como `?role=admin` e `?role=mentor` não concedem permissões
 
 
 #### Resposta deve conter:
@@ -187,6 +191,51 @@ Para mais detalhes, consulte a [documentação oficial do Vite](https://vitejs.d
 - `userId`
 - `threadId`
 - `content`
+
+#### Rotas do Fórum (API)
+
+Todas exigem JWT e aceitam as roles `STUDENT`, `MENTOR` e `ADMIN`.
+
+| Método | Rota | Descrição |
+| --- | --- | --- |
+| `GET` | `/api/threads` | Lista tópicos com paginação (20 por página por padrão), busca e filtro por tag. |
+| `POST` | `/api/threads` | Cria tópico. Título de até 100 e conteúdo de até 2.000 caracteres. |
+| `GET` | `/api/threads/:id` | Detalha o tópico com suas respostas. |
+| `PATCH` | `/api/threads/:id` | Edita título, conteúdo e/ou tags. Autor ou administrador. |
+| `DELETE` | `/api/threads/:id` | Exclui o tópico. Autor ou administrador. |
+| `GET` | `/api/threads/:id/replies` | Lista as respostas com paginação. |
+| `POST` | `/api/threads/:id/replies` | Cria uma resposta no tópico. |
+| `POST` | `/api/threads/:id/respostas` | Alias de compatibilidade para criar resposta. |
+| `PUT` ou `POST` | `/api/threads/:id/vote` | Registra o voto do usuário autenticado no tópico. |
+| `DELETE` | `/api/threads/:id/vote` | Remove o voto do usuário autenticado no tópico. |
+| `PUT` ou `POST` | `/api/replies/:id/vote` | Registra o voto do usuário autenticado na resposta. |
+| `DELETE` | `/api/replies/:id/vote` | Remove o voto do usuário autenticado na resposta. |
+| `DELETE` | `/api/replies/:id` | Exclui a resposta. Autor ou administrador. |
+| `POST` | `/api/reply` | Compatibilidade: cria resposta com `{ "threadId": "...", "content": "..." }`. |
+| `POST` | `/api/vote` | Compatibilidade: vota com `{ "threadId": "..." }` ou `{ "replyId": "..." }`. |
+
+Os votos são individuais e a chave composta do banco impede duplicidade. As rotas de voto retornam a contagem atualizada no campo `votes`.
+
+### Administração, denúncias e atividade
+
+- `GET /api/admin/dashboard` (ADMIN) retorna métricas da comunidade e alertas
+  para denúncias abertas, solicitações pendentes de grupos e tópicos em aberto.
+- `GET /api/users?page=1&limit=20&search=...&role=STUDENT&status=active&sort=createdAt&order=desc`
+  (ADMIN) oferece busca, filtros, ordenação e paginação. Sem parâmetros, mantém
+  a resposta legada em formato de lista.
+- `POST /api/reports` (usuário autenticado) aceita
+  `{ "targetType": "THREAD|REPLY|GROUP|PROFILE", "targetId": "...", "reason": "..." }`.
+  Não é permitido denunciar o próprio conteúdo nem duplicar denúncia do mesmo
+  usuário para o mesmo alvo.
+- `GET /api/admin/reports?status=OPEN&page=1&limit=20`,
+  `PATCH /api/admin/reports/:id` com `{ "status": "RESOLVED|DISMISSED",
+  "resolution": "..." }` e `GET /api/admin/audit-logs` são exclusivos de ADMIN.
+- `GET /api/groups` aceita `status=ACTIVE|CLOSED|ALL`, `pending=true` e
+  `sort=recent|oldest|activity|members`. O fórum aceita `activity=7d|30d`
+  junto aos filtros existentes. A listagem de categorias inclui `usageCount`.
+- A migração `20261214193000_admin_moderation_and_audit` cria persistência de
+  denúncias e trilha de auditoria. Aplique-a no ambiente alvo antes do deploy
+  com `cd backend && npx prisma migrate deploy`.
 
 ### Grupos
 
@@ -566,6 +615,48 @@ Projeto será considerado incompleto se houver:
 - Código não testado
 
 ---
+
+## Entrega 4 — Evidências de Integração
+
+### Frontend
+
+- Cliente Axios central em `frontend/src/services/api.js`, com `VITE_API_URL`,
+  Bearer token e normalização de erros em `frontend/src/services/errors.js`.
+- Payloads normalizados por serviço (`normalizeGroup`, `normalizeMentor`,
+  `normalizeMentorship`, `normalizeUser`, `normalizeTopic`, `normalizeReply`).
+- Estados de envio (`isSubmitting`) em login, cadastro, login administrativo e
+  formulário de tópico do fórum; trava de requisições concorrentes nos grupos.
+- Suíte automatizada: `cd frontend && npm test` (22 testes), `npm run lint` e
+  `npm run build`.
+
+### Auditoria e Postman
+
+- Contratos e status por rota: [`docs/entrega4/api-payload-audit.md`](docs/entrega4/api-payload-audit.md)
+- Collection: [`docs/postman/DeVestudo.postman_collection.json`](docs/postman/DeVestudo.postman_collection.json)
+- Ambiente: [`docs/postman/DeVestudo.postman_environment.json`](docs/postman/DeVestudo.postman_environment.json)
+- Checklists para o Trello: [`docs/entrega4/trello-checklist.md`](docs/entrega4/trello-checklist.md)
+
+Para executar a collection:
+
+1. Importe a collection e o ambiente no Postman.
+2. Suba o backend (`cd backend && npm run dev`).
+3. Execute na ordem: saúde → autenticação → categorias → grupos → fórum →
+   mentorias → usuários → perfil.
+4. Para `/users`, faça login com uma conta `ADMIN` e preencha `adminToken` no
+   ambiente.
+5. Para criar grupos/aprovar membros, use o `mentorToken` salvo pelo login de
+   mentor.
+
+### CORS
+
+O backend libera `http://localhost:5173` e `http://127.0.0.1:5173` em
+desenvolvimento e as origens de `CORS_ORIGINS` em produção. Validação rápida:
+
+```sh
+curl -i -X OPTIONS http://localhost:3000/api/groups \
+  -H "Origin: http://localhost:5173" \
+  -H "Access-Control-Request-Method: GET"
+```
 
 ## Links Úteis
 
