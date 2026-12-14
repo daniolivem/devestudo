@@ -275,7 +275,7 @@ export default function StudyGroupRoom() {
                         </div>
                         {canDeletePost && (
                           <Button
-                            className="btn--small"
+                            className="btn--small btn--danger"
                             onClick={() => handleDeletePost(post)}
                             disabled={busy}
                           >
@@ -298,7 +298,7 @@ export default function StudyGroupRoom() {
                               <time dateTime={reply.createdAt}>{formatPostDate(reply.createdAt)}</time>
                               {(canManage || reply.authorId === user.id) && (
                                 <Button
-                                  className="btn--small"
+                                  className="btn--small btn--danger"
                                   onClick={() => handleDeleteReply(post, reply)}
                                   disabled={busy}
                                 >

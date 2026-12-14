@@ -350,7 +350,7 @@ export default function Mentors() {
                         Aprovar
                       </Button>
                       <Button
-                        className="btn--small"
+                        className="btn--small btn--danger"
                         disabled={actionLoading}
                         onClick={() => handleConfirmedStatus(mentorship, "CANCELLED")}
                       >
@@ -375,7 +375,7 @@ export default function Mentors() {
                             Concluir mentoria
                           </Button>
                           <Button
-                            className="btn--small"
+                            className="btn--small btn--danger"
                             disabled={actionLoading}
                             onClick={() => handleConfirmedStatus(mentorship, "CANCELLED")}
                           >
@@ -488,7 +488,7 @@ export default function Mentors() {
                           Combinar / reagendar
                         </Button>
                         <Button
-                          className="btn--small"
+                          className="btn--small btn--danger"
                           disabled={actionLoading}
                           onClick={() => handleConfirmedStatus(mentorship, "CANCELLED")}
                         >
@@ -498,7 +498,7 @@ export default function Mentors() {
                     )}
                     {mentorship.status === "REQUESTED" && (
                       <Button
-                        className="btn--small"
+                        className="btn--small btn--danger"
                         disabled={actionLoading}
                         onClick={() => handleConfirmedStatus(mentorship, "CANCELLED")}
                       >

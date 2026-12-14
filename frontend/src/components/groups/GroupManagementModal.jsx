@@ -158,7 +158,7 @@ export default function GroupManagementModal({
                             Aprovar
                           </Button>
                           <Button
-                            className="btn--small"
+                            className="btn--small btn--danger"
                             onClick={() => handleMembershipChange(member, "REJECTED")}
                             disabled={busyMemberId === member.id}
                           >
@@ -195,7 +195,7 @@ export default function GroupManagementModal({
                       </div>
                       {canManage && (
                         <Button
-                          className="group-member-remove-icon"
+                          className="btn--danger group-member-remove-icon"
                           aria-label={`Remover ${member.user?.name || "membro"} do grupo`}
                           title={`Remover ${member.user?.name || "membro"} do grupo`}
                           onClick={() => handleRemoveMember(member)}

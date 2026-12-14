@@ -33,7 +33,7 @@ export default function AdminGroupsPanel({ groups, onOpen, onDelete, busy = fals
                 <Button className="btn--small" onClick={() => onOpen(group)} disabled={busy}>
                   Gerenciar
                 </Button>
-                <Button className="btn--small" onClick={() => onDelete(group)} disabled={busy}>
+                <Button className="btn--small btn--danger" onClick={() => onDelete(group)} disabled={busy}>
                   Excluir
                 </Button>
               </div>

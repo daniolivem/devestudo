@@ -46,12 +46,12 @@ export default function GroupCard({ group, isMentor, isAdmin = false, currentUse
               <Button className="btn--small" onClick={() => onEdit(group)} disabled={busy}>
                 Editar
               </Button>
-              <Button className="btn--small" onClick={() => onDelete(group)} disabled={busy}>
+              <Button className="btn--small btn--danger" onClick={() => onDelete(group)} disabled={busy}>
                 Excluir
               </Button>
             </>
           ) : isMember ? (
-            <Button className="btn--small" onClick={() => onLeave(group)} disabled={busy}>
+            <Button className="btn--small btn--danger" onClick={() => onLeave(group)} disabled={busy}>
               {busy ? "Processando..." : "Sair do grupo"}
             </Button>
           ) : (
