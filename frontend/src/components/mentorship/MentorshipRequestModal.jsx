@@ -11,6 +11,11 @@ export default function MentorshipRequestModal({ mentor, onClose, onConfirm, err
     e.preventDefault();
     setLocalError("");
 
+    if (!message.trim()) {
+      setLocalError("Informe uma mensagem para o mentor.");
+      return;
+    }
+
     if (message.length > 500) {
       setLocalError("A mensagem deve ter no máximo 500 caracteres.");
       return;
@@ -98,6 +103,7 @@ export default function MentorshipRequestModal({ mentor, onClose, onConfirm, err
               placeholder="Conte brevemente o que você quer estudar ou resolver..."
               rows="5"
               maxLength={500}
+            required
             />
             <span className="mini-meta">{message.length}/500</span>
           </div>
