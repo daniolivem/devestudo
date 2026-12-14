@@ -189,6 +189,7 @@ model Mentorship {
   status    MentorshipStatus @default(REQUESTED)
   accessUrl String?          @db.VarChar(255)
   message   String?          @db.VarChar(500)
+  email     String?          @db.VarChar(255)
   rating    Int?
   comment   String?          @db.VarChar(255)
   createdAt DateTime         @default(now())
