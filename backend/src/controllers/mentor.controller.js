@@ -17,12 +17,14 @@ export async function updateMentorProfile(req, res, next) {
 
         const {
             mentorTechnologies,
-            calendlyUrl
+            calendlyUrl,
+            contactMethod
         } = req.body;
 
         const mentorProfileData = {
             mentorTechnologies,
-            calendlyUrl
+            calendlyUrl,
+            contactMethod
         };
 
         const mentorProfile = await updateMentorProfileService(

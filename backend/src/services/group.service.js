@@ -23,7 +23,7 @@ const fail = (message, statusCode) => Object.assign(new Error(message), { status
 
 function assertGroupManager(group, userId, role) {
     if (role === 'ADMIN') return;
-    if (group.creatorId !== userId) {
+    if (role !== 'MENTOR' || group.creatorId !== userId) {
         throw fail('Apenas o mentor do grupo pode gerenciar esta ação', 403);
     }
 }
@@ -106,7 +106,7 @@ export function validateGroupInput(payload = {}, { partial = false } = {}) {
     return data;
 }
 
-export function listGroupsService({ technology, level, availability } = {}) {
+export async function listGroupsService({ technology, level, availability, status, sort, pending } = {}) {
     const sanitizedTechnology = typeof technology === 'string' ? technology.trim() : technology;
     const sanitizedLevel = typeof level === 'string' ? level.trim() : level;
     const sanitizedAvailability = typeof availability === 'string' ? availability.trim() : availability;
@@ -126,12 +126,62 @@ export function listGroupsService({ technology, level, availability } = {}) {
     if (sanitizedLevel !== undefined && !VALID_GROUP_LEVELS.includes(sanitizedLevel)) {
         throw fail(`Nível inválido: ${sanitizedLevel}`, 400);
     }
+    const normalizedStatus = status ? String(status).toUpperCase() : 'ACTIVE';
+    if (!['ACTIVE', 'CLOSED', 'ALL'].includes(normalizedStatus)) {
+        throw fail('Filtro de status inválido', 400);
+    }
+    const normalizedSort = String(sort || 'recent').toLowerCase();
+    if (!['recent', 'oldest', 'activity', 'members'].includes(normalizedSort)) {
+        throw fail('Ordenação de grupos inválida', 400);
+    }
+    if (pending !== undefined && !['true', 'false', true, false].includes(pending)) {
+        throw fail('Filtro de solicitações pendentes inválido', 400);
+    }
 
-    return findGroups({
+    const groups = await findGroups({
         technology: sanitizedTechnology,
         level: sanitizedLevel,
         availability: sanitizedAvailability,
+        status: normalizedStatus,
+        pending: pending === true || pending === 'true',
     });
+    const withActivity = groups.map((group) => {
+        const { posts, ...data } = group;
+        return {
+            ...data,
+            lastActivityAt: posts?.[0]?.createdAt || group.updatedAt || group.createdAt,
+        };
+    });
+    if (normalizedSort === 'members') {
+        withActivity.sort((a, b) => b.members.length - a.members.length);
+    } else if (normalizedSort === 'activity') {
+        withActivity.sort((a, b) => new Date(b.lastActivityAt) - new Date(a.lastActivityAt));
+    } else if (normalizedSort === 'oldest') {
+        withActivity.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+    } else {
+        withActivity.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    }
+    return withActivity;
+}
+
+export async function getGroupDetailsService(userId, role, groupId) {
+    const group = await findGroupById(groupId);
+
+    if (!group) {
+        throw fail('Grupo não encontrado', 404);
+    }
+
+    const isGroupManager = role === 'ADMIN'
+        || (role === 'MENTOR' && group.creatorId === userId);
+
+    if (!isGroupManager) {
+        group.members = group.members.filter(
+            (member) => member.status === 'APPROVED'
+                || (member.userId === userId && member.status === 'PENDING')
+        );
+    }
+
+    return group;
 }
 
 export async function createGroupService(userId, payload) {

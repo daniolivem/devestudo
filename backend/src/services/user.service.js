@@ -1,6 +1,9 @@
 import { 
     findAllUsers, 
+    searchUsers,
     findUserById, 
+    findUserAdminContextById,
+    findPublicProfileByUsername,
     updateUserProfile, 
     findUserPasswordById,
     updatePassword,
@@ -9,7 +12,7 @@ import {
     deleteUserByAdmin
  } from "../repositories/user.repository.js";
 
-import { findUserByEmail } from "../repositories/auth.repository.js";
+import { findUserByEmail, findUserByUsername } from "../repositories/auth.repository.js";
 
 import { 
     KNOWLEDGE_LEVELS,
@@ -18,6 +21,8 @@ import {
 } from "../constants/profile.constants.js";
 
 import bcrypt from 'bcrypt';
+import { normalizeUsername } from '../utils/username.js';
+import { recordAdminAction } from './admin.service.js';
 
 const VALID_ROLES = ['STUDENT', 'MENTOR', 'ADMIN'];
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -39,11 +44,32 @@ function validatePassword(password) {
 }
 
 
-export function getAllUsersService() {
-    return findAllUsers();
+export async function getAllUsersService(query = {}) {
+    const hasQuery = ['search', 'role', 'status', 'sort', 'order', 'page', 'limit']
+        .some((key) => query[key] !== undefined);
+    if (!hasQuery) return findAllUsers();
+
+    const page = Math.max(1, Number.parseInt(query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, Number.parseInt(query.limit, 10) || 20));
+    const role = query.role ? String(query.role).toUpperCase() : undefined;
+    const status = query.status ? String(query.status).toLowerCase() : undefined;
+    const sort = String(query.sort || 'createdAt');
+    const order = String(query.order || 'desc').toLowerCase();
+    const allowedSort = ['name', 'email', 'role', 'createdAt', 'updatedAt'];
+
+    if (role && !VALID_ROLES.includes(role)) throw fail('Filtro de role inválido', 400);
+    if (status && !['active', 'blocked'].includes(status)) throw fail('Filtro de status inválido', 400);
+    if (!allowedSort.includes(sort)) throw fail('Ordenação inválida', 400);
+    if (!['asc', 'desc'].includes(order)) throw fail('Direção de ordenação inválida', 400);
+
+    const search = typeof query.search === 'string' ? query.search.trim().slice(0, 100) : '';
+    const { items, total } = await searchUsers({
+        search, role, status, sort, order, skip: (page - 1) * limit, take: limit,
+    });
+    return { items, total, page, limit, totalPages: Math.ceil(total / limit) };
 }
 
-export function updateProfileService(userId, profileData) {
+export async function updateProfileService(userId, profileData) {
 
     if (Object.values(profileData).every(value => value === undefined)
     ) {
@@ -63,6 +89,29 @@ export function updateProfileService(userId, profileData) {
         }
 
         profileData.name = profileData.name.trim();
+    }
+
+    if (profileData.username !== undefined) {
+        const username = normalizeUsername(profileData.username);
+        const existing = await findUserByUsername(username);
+
+        if (existing && existing.id !== userId) {
+            throw fail('Nome de usuário já está em uso', 409);
+        }
+
+        profileData.username = username;
+    }
+
+    if (profileData.bio !== undefined && profileData.bio !== null && typeof profileData.bio !== 'string') {
+        throw fail('A biografia deve ser um texto', 400);
+    }
+
+    if (typeof profileData.bio === 'string') {
+        const normalizedBio = profileData.bio.trim();
+        if (normalizedBio.length > 500) {
+            throw fail('A biografia deve ter no máximo 500 caracteres', 400);
+        }
+        profileData.bio = normalizedBio || null;
     }
 
     if (profileData.photo !== undefined &&     
@@ -104,6 +153,10 @@ export function updateProfileService(userId, profileData) {
         profileData.socialNetwork !== undefined &&
         profileData.socialNetwork !== null
     ) {
+        if (profileData.socialNetwork.length > 255) {
+            throw fail('A URL do GitHub deve ter no máximo 255 caracteres', 400);
+        }
+
         try {
             const socialUrl = new URL(profileData.socialNetwork);
 
@@ -118,7 +171,35 @@ export function updateProfileService(userId, profileData) {
     }
 
     if (
+        profileData.linkedinUrl !== undefined &&
+        profileData.linkedinUrl !== null &&
+        typeof profileData.linkedinUrl !== 'string'
+    ) {
+        throw fail('URL do LinkedIn inválida', 400);
+    }
+
+    if (
+        profileData.linkedinUrl !== undefined &&
+        profileData.linkedinUrl !== null
+    ) {
+        if (profileData.linkedinUrl.length > 255) {
+            throw fail('A URL do LinkedIn deve ter no máximo 255 caracteres', 400);
+        }
+
+        try {
+            const linkedinUrl = new URL(profileData.linkedinUrl);
+
+            if (!['http:', 'https:'].includes(linkedinUrl.protocol)) {
+                throw new Error();
+            }
+        } catch {
+            throw fail('URL do LinkedIn deve ser válida', 400);
+        }
+    }
+
+    if (
         profileData.knowledgeLevel !== undefined &&
+        profileData.knowledgeLevel !== null &&
         !KNOWLEDGE_LEVELS.includes(profileData.knowledgeLevel)
     ) {
         const error = new Error('Nível de conhecimento inválido');
@@ -128,6 +209,7 @@ export function updateProfileService(userId, profileData) {
 
     if (
         profileData.availability !== undefined && 
+        profileData.availability !== null &&
         !AVAILABILITIES.includes(profileData.availability)
      ) {
         const error = new Error('Disponibilidade inválida');
@@ -178,6 +260,34 @@ export async function getProfileService(userId) {
     }
 
     return user;
+}
+
+export async function getPublicProfileService(username) {
+    const user = await findPublicProfileByUsername(normalizeUsername(username));
+
+    if (!user) {
+        throw fail('Usuário não encontrado', 404);
+    }
+
+    const { mentorSessions, ...profile } = user;
+
+    if (user.role !== 'MENTOR') {
+        return profile;
+    }
+
+    const ratings = mentorSessions
+        .map((session) => session.rating)
+        .filter(Number.isInteger);
+    const rating = ratings.length
+        ? Number((ratings.reduce((sum, value) => sum + value, 0) / ratings.length).toFixed(1))
+        : null;
+
+    return {
+        ...profile,
+        sessions: mentorSessions.length,
+        evaluations: ratings.length,
+        rating,
+    };
 }
 
 export async function changePasswordService(userId, currentPassword, newPassword) {
@@ -251,8 +361,8 @@ export async function changePasswordService(userId, currentPassword, newPassword
     };
 }
 
-export async function createUserByAdminService(payload = {}) {
-    const { name, email, password, role = 'STUDENT' } = payload;
+export async function createUserByAdminService(payload = {}, actorId) {
+    const { name, username, email, password, role = 'STUDENT' } = payload;
 
     if (!name || typeof name !== 'string' || !name.trim()) {
         throw fail('Nome é obrigatório', 400);
@@ -260,6 +370,11 @@ export async function createUserByAdminService(payload = {}) {
 
     if (!email || typeof email !== 'string' || !EMAIL_PATTERN.test(email.trim())) {
         throw fail('E-mail inválido', 400);
+    }
+
+    const normalizedUsername = normalizeUsername(username);
+    if (await findUserByUsername(normalizedUsername)) {
+        throw fail('Nome de usuário já está em uso', 409);
     }
 
     if (!VALID_ROLES.includes(role)) {
@@ -276,29 +391,43 @@ export async function createUserByAdminService(payload = {}) {
 
     const passwordHash = await bcrypt.hash(password, 10);
 
-    return createUserByAdmin({
+    const user = await createUserByAdmin({
         name: name.trim(),
+        username: normalizedUsername,
         email: email.trim(),
         password: passwordHash,
         role,
     });
+    await recordAdminAction(actorId, 'ADMIN_USER_CREATED', 'USER', user.id, { role: user.role });
+    return user;
 }
 
 export async function updateUserByAdminService(actorId, userId, payload = {}) {
-    const user = await findUserById(userId);
+    const user = await findUserAdminContextById(userId);
 
     if (!user) {
         throw fail('Usuário não encontrado', 404);
     }
 
     const data = {};
-    const { name, email, role, isBlocked } = payload;
+    const { name, username, email, role, isBlocked } = payload;
 
     if (name !== undefined) {
         if (typeof name !== 'string' || !name.trim()) {
             throw fail('Nome inválido', 400);
         }
         data.name = name.trim();
+    }
+
+    if (username !== undefined) {
+        const normalizedUsername = normalizeUsername(username);
+        const existing = await findUserByUsername(normalizedUsername);
+
+        if (existing && existing.id !== userId) {
+            throw fail('Nome de usuário já está em uso', 409);
+        }
+
+        data.username = normalizedUsername;
     }
 
     if (email !== undefined) {
@@ -343,7 +472,13 @@ export async function updateUserByAdminService(actorId, userId, payload = {}) {
         throw fail('Nenhum campo válido para atualização foi informado', 400);
     }
 
-    return updateUserByAdmin(userId, data);
+    const updated = await updateUserByAdmin(userId, data);
+    await recordAdminAction(actorId, 'ADMIN_USER_UPDATED', 'USER', userId, {
+        fields: Object.keys(data),
+        before: { role: user.role, isBlocked: user.isBlocked },
+        after: { role: updated.role, isBlocked: updated.isBlocked },
+    });
+    return updated;
 }
 
 export async function deleteUserByAdminService(actorId, userId) {
@@ -358,6 +493,7 @@ export async function deleteUserByAdminService(actorId, userId) {
     }
 
     await deleteUserByAdmin(userId);
+    await recordAdminAction(actorId, 'ADMIN_USER_DELETED', 'USER', userId, { role: user.role });
 
     return { message: 'Usuário removido com sucesso' };
 }

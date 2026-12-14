@@ -44,6 +44,7 @@ const swaggerDefinition = {
                     id: { type: 'string', format: 'uuid' },
                     title: { type: 'string' },
                     content: { type: 'string' },
+                    resolved: { type: 'boolean' },
                     userId: { type: 'string', format: 'uuid' },
                     author: { $ref: '#/components/schemas/ForumAuthor' },
                     tags: { type: 'array', items: { type: 'string' } },
@@ -56,10 +57,7 @@ const swaggerDefinition = {
                 },
             },
             ForumThreadDetail: {
-                allOf: [
-                    { $ref: '#/components/schemas/ForumThread' },
-                    { type: 'object', properties: { replies: { type: 'array', items: { $ref: '#/components/schemas/ForumReply' } } } },
-                ],
+                allOf: [{ $ref: '#/components/schemas/ForumThread' }],
             },
             ForumThreadInput: {
                 type: 'object',
@@ -77,6 +75,7 @@ const swaggerDefinition = {
                     title: { type: 'string', maxLength: 100 },
                     content: { type: 'string', maxLength: 2000 },
                     tags: { type: 'array', maxItems: 3, items: { type: 'string', maxLength: 100 } },
+                    resolved: { type: 'boolean' },
                 },
             },
             ForumReplyInput: {
@@ -109,7 +108,9 @@ const swaggerDefinition = {
                 properties: {
                     name: { type: 'string', example: 'Maria da Silva' },
                     photo: { type: 'string', format: 'uri' },
-                    socialNetwork: { type: 'string', format: 'uri' },
+                    bio: { type: 'string', maxLength: 500, example: 'Desenvolvedor apaixonado por tecnologia.' },
+                    githubUrl: { type: 'string', format: 'uri' },
+                    linkedinUrl: { type: 'string', format: 'uri' },
                     knowledgeLevel: {
                         type: 'string',
                         enum: ['Iniciante', 'Intermediário', 'Avançado'],
@@ -131,6 +132,7 @@ const swaggerDefinition = {
                 properties: {
                     mentorTechnologies: { type: 'array', items: { type: 'string' }, maxItems: 3 },
                     calendlyUrl: { type: 'string', format: 'uri' },
+                    contactMethod: { type: 'string', maxLength: 100, example: 'Google Meet ou Discord' },
                 },
             },
             Group: {

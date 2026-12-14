@@ -2,6 +2,9 @@ import prisma from '../config/database.js';
 
 export function findAllCategories() {
     return prisma.category.findMany({
+        include: {
+            _count: { select: { threadCategories: true } },
+        },
         orderBy: {
             name: 'asc',
         },

@@ -216,6 +216,27 @@ Todas exigem JWT e aceitam as roles `STUDENT`, `MENTOR` e `ADMIN`.
 
 Os votos são individuais e a chave composta do banco impede duplicidade. As rotas de voto retornam a contagem atualizada no campo `votes`.
 
+### Administração, denúncias e atividade
+
+- `GET /api/admin/dashboard` (ADMIN) retorna métricas da comunidade e alertas
+  para denúncias abertas, solicitações pendentes de grupos e tópicos em aberto.
+- `GET /api/users?page=1&limit=20&search=...&role=STUDENT&status=active&sort=createdAt&order=desc`
+  (ADMIN) oferece busca, filtros, ordenação e paginação. Sem parâmetros, mantém
+  a resposta legada em formato de lista.
+- `POST /api/reports` (usuário autenticado) aceita
+  `{ "targetType": "THREAD|REPLY|GROUP|PROFILE", "targetId": "...", "reason": "..." }`.
+  Não é permitido denunciar o próprio conteúdo nem duplicar denúncia do mesmo
+  usuário para o mesmo alvo.
+- `GET /api/admin/reports?status=OPEN&page=1&limit=20`,
+  `PATCH /api/admin/reports/:id` com `{ "status": "RESOLVED|DISMISSED",
+  "resolution": "..." }` e `GET /api/admin/audit-logs` são exclusivos de ADMIN.
+- `GET /api/groups` aceita `status=ACTIVE|CLOSED|ALL`, `pending=true` e
+  `sort=recent|oldest|activity|members`. O fórum aceita `activity=7d|30d`
+  junto aos filtros existentes. A listagem de categorias inclui `usageCount`.
+- A migração `20261214193000_admin_moderation_and_audit` cria persistência de
+  denúncias e trilha de auditoria. Aplique-a no ambiente alvo antes do deploy
+  com `cd backend && npx prisma migrate deploy`.
+
 ### Grupos
 
 - **Usuário** ↔ **Grupo** (N:N)

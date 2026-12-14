@@ -1,7 +1,7 @@
 import prisma from '../config/database.js';
 
 const threadListInclude = {
-    user: { select: { id: true, name: true, role: true, photo: true } },
+    user: { select: { id: true, name: true, username: true, role: true, photo: true } },
     threadCategories: { include: { category: true } },
     replies: { take: 1, orderBy: { createdAt: 'desc' }, select: { createdAt: true } },
     _count: { select: { replies: true, votes: true } },
@@ -25,18 +25,10 @@ export function findThreadById(id, userId) {
     return prisma.thread.findUnique({
         where: { id },
         include: {
-            user: { select: { id: true, name: true, role: true, photo: true } },
+            user: { select: { id: true, name: true, username: true, role: true, photo: true } },
             threadCategories: { include: { category: true } },
             votes: { where: { userId }, select: { userId: true } },
             _count: { select: { replies: true, votes: true } },
-            replies: {
-                orderBy: { createdAt: 'asc' },
-                include: {
-                    user: { select: { id: true, name: true, photo: true } },
-                    replyVotes: { where: { userId }, select: { userId: true } },
-                    _count: { select: { replyVotes: true } },
-                },
-            },
         },
     });
 }
@@ -45,7 +37,7 @@ export function createThread(data) {
     return prisma.thread.create({
         data,
         include: {
-            user: { select: { id: true, name: true, role: true, photo: true } },
+            user: { select: { id: true, name: true, username: true, role: true, photo: true } },
             threadCategories: { include: { category: true } },
             _count: { select: { replies: true, votes: true } },
         },
@@ -57,7 +49,7 @@ export function updateThread(id, data) {
         where: { id },
         data,
         include: {
-            user: { select: { id: true, name: true, role: true, photo: true } },
+            user: { select: { id: true, name: true, username: true, role: true, photo: true } },
             threadCategories: { include: { category: true } },
             _count: { select: { replies: true, votes: true } },
         },

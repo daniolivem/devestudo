@@ -14,14 +14,17 @@ export function findAllMentors(technology) {
         select: {
             id: true,
             name: true,
+            username: true,
             email: true,
             role: true,
             photo: true,
             socialNetwork: true,
+            linkedinUrl: true,
             knowledgeLevel: true,
             availability: true,
             mentorTechnologies: true,
             calendlyUrl: true,
+            contactMethod: true,
             mentorSessions: {
                 select: {
                     status: true,
@@ -47,10 +50,13 @@ export function updateMentorProfile(mentorId, mentorProfileData) {
             role: true,
             mentorTechnologies: true,
             calendlyUrl: true,
+            contactMethod: true,
             availability: true,
             knowledgeLevel: true,
             photo: true,
             socialNetwork: true,
+            linkedinUrl: true,
+            contactMethod: true,
             updatedAt: true
         }     
     });

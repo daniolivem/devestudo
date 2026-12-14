@@ -1,6 +1,7 @@
 import {
     createGroupService,
     deleteGroupService,
+    getGroupDetailsService,
     joinGroupService,
     leaveGroupService,
     listGroupsService,
@@ -8,13 +9,37 @@ import {
     updateGroupMembershipService,
     updateGroupService,
 } from '../services/group.service.js';
+import { recordAdminAction } from '../services/admin.service.js';
 
 export async function getGroups(req, res, next) {
     try {
-        const { technology, level, availability } = req.query;
-        const groups = await listGroupsService({ technology, level, availability });
+        const { technology, level, availability, status, sort, pending } = req.query;
+        if (req.user.role !== 'ADMIN') {
+            const requestsPending = String(pending).toLowerCase() === 'true';
+            const requestedStatus = status ? String(status).toUpperCase() : 'ACTIVE';
+            if (requestedStatus !== 'ACTIVE' || requestsPending) {
+                const error = new Error('Apenas administradores podem filtrar grupos encerrados ou solicitações pendentes');
+                error.statusCode = 403;
+                throw error;
+            }
+        }
+        const groups = await listGroupsService({ technology, level, availability, status, sort, pending });
 
         return res.status(200).json(groups);
+    } catch (error) {
+        return next(error);
+    }
+}
+
+export async function getGroupDetails(req, res, next) {
+    try {
+        const group = await getGroupDetailsService(
+            req.user.id,
+            req.user.role,
+            req.params.id
+        );
+
+        return res.status(200).json({ group });
     } catch (error) {
         return next(error);
     }
@@ -23,6 +48,9 @@ export async function getGroups(req, res, next) {
 export async function createGroup(req, res, next) {
     try {
         const group = await createGroupService(req.user.id, req.body);
+        if (req.user.role === 'ADMIN') {
+            await recordAdminAction(req.user.id, 'ADMIN_GROUP_CREATED', 'GROUP', group.id, { name: group.name });
+        }
 
         return res.status(201).json({
             success: true,
@@ -42,6 +70,9 @@ export async function updateGroup(req, res, next) {
             req.params.id,
             req.body
         );
+        if (req.user.role === 'ADMIN') {
+            await recordAdminAction(req.user.id, 'ADMIN_GROUP_UPDATED', 'GROUP', req.params.id, { fields: Object.keys(req.body || {}) });
+        }
 
         return res.status(200).json({
             success: true,
@@ -60,6 +91,9 @@ export async function deleteGroup(req, res, next) {
             req.user.role,
             req.params.id
         );
+        if (req.user.role === 'ADMIN') {
+            await recordAdminAction(req.user.id, 'ADMIN_GROUP_DELETED', 'GROUP', req.params.id);
+        }
 
         return res.status(200).json({ success: true, ...result });
     } catch (error) {
@@ -104,6 +138,9 @@ export async function approveGroupMember(req, res, next) {
             memberId,
             status
         );
+        if (req.user.role === 'ADMIN') {
+            await recordAdminAction(req.user.id, 'ADMIN_GROUP_MEMBER_STATUS_CHANGED', 'GROUP_MEMBER', memberId, { groupId, status });
+        }
 
         return res.status(200).json({
             success: true,
@@ -124,6 +161,9 @@ export async function removeGroupMember(req, res, next) {
             groupId,
             memberId
         );
+        if (req.user.role === 'ADMIN') {
+            await recordAdminAction(req.user.id, 'ADMIN_GROUP_MEMBER_REMOVED', 'GROUP_MEMBER', memberId, { groupId });
+        }
 
         return res.status(200).json({ success: true, ...result });
     } catch (error) {

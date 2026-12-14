@@ -1,4 +1,5 @@
 import { loginService, registerService } from '../services/auth.service.js';
+import { getProfileService } from '../services/user.service.js';
 
 export async function login(req, res, next) {
     try{
@@ -16,6 +17,7 @@ export async function register(req, res, next) {
     try{
         const {
             name,
+            username,
             email,
             password,
             confirmPassword,
@@ -25,6 +27,7 @@ export async function register(req, res, next) {
 
         const user = await registerService({
             name,
+            username,
             email,
             password,
             confirmPassword,
@@ -38,6 +41,11 @@ export async function register(req, res, next) {
     }
 }
 
-export function getCurrentSession(req, res) {
-    return res.status(200).json({ user: req.user });
+export async function getCurrentSession(req, res, next) {
+    try {
+        const user = await getProfileService(req.user.id);
+        return res.status(200).json({ user });
+    } catch (error) {
+        return next(error);
+    }
 }

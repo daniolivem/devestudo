@@ -7,7 +7,7 @@ export function findReplies({ threadId, userId, skip, take }) {
         skip,
         take,
         include: {
-            user: { select: { id: true, name: true, photo: true } },
+            user: { select: { id: true, name: true, username: true, photo: true } },
             replyVotes: { where: { userId }, select: { userId: true } },
             _count: { select: { replyVotes: true } },
         },
@@ -22,7 +22,7 @@ export function createReply(data) {
     return prisma.reply.create({
         data,
         include: {
-            user: { select: { id: true, name: true, photo: true } },
+            user: { select: { id: true, name: true, username: true, photo: true } },
             _count: { select: { replyVotes: true } },
         },
     });

@@ -7,16 +7,24 @@ import {
     updateCategory,
 } from '../repositories/category.repository.js';
 import { validateCategoryName } from './feature-checks.service.js';
+import { recordAdminAction } from './admin.service.js';
 
 export function listCategoriesService() {
-    return findAllCategories();
+    return findAllCategories().then((categories) => categories.map((category) => ({
+        ...category,
+        usageCount: category._count?.threadCategories || 0,
+    })));
 }
 
-export async function createCategoryService(payload) {
+export async function createCategoryService(payload, actor) {
     const name = validateCategoryName(payload);
 
     try {
-        return await createCategory({ name });
+        const category = await createCategory({ name });
+        if (actor?.role === 'ADMIN') {
+            await recordAdminAction(actor.id, 'ADMIN_CATEGORY_CREATED', 'CATEGORY', category.id, { name: category.name });
+        }
+        return category;
     } catch (error) {
         if (error.code === 'P2002') {
             const customError = new Error('Categoria já cadastrada');
@@ -28,7 +36,7 @@ export async function createCategoryService(payload) {
     }
 }
 
-export async function updateCategoryService(categoryId, payload) {
+export async function updateCategoryService(categoryId, payload, actor) {
     const category = await findCategoryById(categoryId);
 
     if (!category) {
@@ -40,7 +48,9 @@ export async function updateCategoryService(categoryId, payload) {
     const name = validateCategoryName(payload);
 
     try {
-        return await updateCategory(categoryId, { name });
+        const updated = await updateCategory(categoryId, { name });
+        await recordAdminAction(actor.id, 'ADMIN_CATEGORY_UPDATED', 'CATEGORY', categoryId, { name: updated.name });
+        return updated;
     } catch (error) {
         if (error.code === 'P2002') {
             const customError = new Error('Categoria já cadastrada');
@@ -52,7 +62,7 @@ export async function updateCategoryService(categoryId, payload) {
     }
 }
 
-export async function deleteCategoryService(categoryId) {
+export async function deleteCategoryService(categoryId, actor) {
     const category = await findCategoryById(categoryId);
 
     if (!category) {
@@ -70,6 +80,7 @@ export async function deleteCategoryService(categoryId) {
     }
 
     await deleteCategory(categoryId);
+    await recordAdminAction(actor.id, 'ADMIN_CATEGORY_DELETED', 'CATEGORY', categoryId, { name: category.name });
 
     return { message: 'Categoria removida com sucesso' };
 }

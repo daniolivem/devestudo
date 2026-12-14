@@ -2,6 +2,7 @@ import {
     getAllUsersService, 
     updateProfileService, 
     getProfileService,
+    getPublicProfileService,
     changePasswordService,
     createUserByAdminService,
     updateUserByAdminService,
@@ -10,7 +11,7 @@ import {
 
 export async function getAllUsers(req, res, next) {
     try {
-        const users = await getAllUsersService();
+        const users = await getAllUsersService(req.query);
 
         return res.status(200).json(users);
     } catch (error) {
@@ -24,7 +25,11 @@ export async function updateProfile(req, res, next) {
 
         const {
             name,
+            username,
             photo,
+            bio,
+            githubUrl,
+            linkedinUrl,
             socialNetwork,
             knowledgeLevel,
             interests,
@@ -33,8 +38,11 @@ export async function updateProfile(req, res, next) {
 
         const profileData = {
             name,
+            username,
             photo,
-            socialNetwork,
+            bio,
+            socialNetwork: githubUrl !== undefined ? githubUrl : socialNetwork,
+            linkedinUrl,
             knowledgeLevel,
             interests,
             availability
@@ -62,6 +70,15 @@ export async function getProfile(req, res, next) {
     }   
 }
 
+export async function getPublicProfile(req, res, next) {
+    try {
+        const user = await getPublicProfileService(req.params.username);
+        return res.status(200).json({ user });
+    } catch (error) {
+        return next(error);
+    }
+}
+
 export async function changePassword(req, res, next) {
     try {
         const userId = req.user.id;
@@ -82,7 +99,7 @@ export async function changePassword(req, res, next) {
 
 export async function createUserByAdmin(req, res, next) {
     try {
-        const user = await createUserByAdminService(req.body);
+        const user = await createUserByAdminService(req.body, req.user.id);
 
         return res.status(201).json({
             success: true,

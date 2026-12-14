@@ -1,9 +1,10 @@
 import prisma from '../config/database.js';
 
-export function findGroups({ technology, level, availability, status = 'ACTIVE' }) {
-    const where = {
-        status,
-    };
+export function findGroups({ technology, level, availability, status = 'ACTIVE', pending = false }) {
+    const where = {};
+
+    if (status !== 'ALL') where.status = status;
+    if (pending) where.members = { some: { status: 'PENDING' } };
 
     if (technology) {
         where.technology = {
@@ -30,6 +31,8 @@ export function findGroups({ technology, level, availability, status = 'ACTIVE' 
                 select: {
                     id: true,
                     name: true,
+                    username: true,
+                    photo: true,
                     role: true,
                 },
             },
@@ -45,10 +48,16 @@ export function findGroups({ technology, level, availability, status = 'ACTIVE' 
                         select: {
                             id: true,
                             name: true,
-                            email: true,
+                            username: true,
+                            photo: true,
                         },
                     },
                 },
+            },
+            posts: {
+                take: 1,
+                orderBy: { createdAt: 'desc' },
+                select: { createdAt: true },
             },
         },
         orderBy: {
@@ -67,6 +76,8 @@ export function findGroupById(groupId) {
                 select: {
                     id: true,
                     name: true,
+                    username: true,
+                    photo: true,
                     role: true,
                 },
             },
@@ -76,7 +87,8 @@ export function findGroupById(groupId) {
                         select: {
                             id: true,
                             name: true,
-                            email: true,
+                            username: true,
+                            photo: true,
                         },
                     },
                 },

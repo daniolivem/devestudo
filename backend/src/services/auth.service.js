@@ -1,6 +1,7 @@
 import bcrypt from 'bcrypt';
-import { findUserByEmail, createUser } from '../repositories/auth.repository.js';
+import { findUserByEmail, findUserByUsername, createUser } from '../repositories/auth.repository.js';
 import { generateToken } from '../utils/jwt.js';
+import { normalizeUsername } from '../utils/username.js';
 
 const REGISTER_ROLES = ['STUDENT', 'MENTOR'];
 
@@ -43,6 +44,7 @@ export async function loginService(email, password) {
             name: user.name,
             email: user.email,
             role: user.role,
+            username: user.username,
         },
 
         token
@@ -52,13 +54,14 @@ export async function loginService(email, password) {
 
 export async function registerService({
         name,
+        username,
         email,
         password,
         confirmPassword,
         role = 'STUDENT'
 }) {
 
-    if (!name || !email || !password || !confirmPassword) {
+    if (!name || !username || !email || !password || !confirmPassword) {
         const error = new Error("Todos os campos são obrigatórios");
         error.statusCode = 400;
         throw error;
@@ -98,6 +101,15 @@ export async function registerService({
         throw error;
     }
 
+    const normalizedUsername = normalizeUsername(username);
+    const usernameExists = await findUserByUsername(normalizedUsername);
+
+    if (usernameExists) {
+        const error = new Error("Nome de usuário já está em uso");
+        error.statusCode = 409;
+        throw error;
+    }
+
     const userExist = await findUserByEmail(email);
 
     if (userExist) {
@@ -110,6 +122,7 @@ export async function registerService({
 
     const user = await createUser({
             name,
+            username: normalizedUsername,
             email,
             password: passwordHash,
             role

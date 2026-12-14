@@ -9,13 +9,20 @@ import { generateToken } from '../src/utils/jwt.js';
 const protectedRoutes = [
     ['GET', '/api/users'],
     ['GET', '/api/profile'],
+    ['GET', '/api/profile/public/test.user'],
     ['PUT', '/api/profile'],
     ['PUT', '/api/profile/password'],
     ['GET', '/api/mentors'],
     ['PUT', '/api/mentors/profile'],
     ['GET', '/api/groups'],
+    ['GET', '/api/groups/00000000-0000-0000-0000-000000000000'],
     ['POST', '/api/groups'],
     ['POST', '/api/groups/participar'],
+    ['GET', '/api/groups/00000000-0000-0000-0000-000000000000/posts'],
+    ['POST', '/api/groups/00000000-0000-0000-0000-000000000000/posts'],
+    ['POST', '/api/groups/00000000-0000-0000-0000-000000000000/posts/00000000-0000-0000-0000-000000000000/replies'],
+    ['DELETE', '/api/groups/00000000-0000-0000-0000-000000000000/posts/00000000-0000-0000-0000-000000000000'],
+    ['DELETE', '/api/groups/00000000-0000-0000-0000-000000000000/posts/00000000-0000-0000-0000-000000000000/replies/00000000-0000-0000-0000-000000000000'],
     ['PATCH', '/api/groups/aprovar'],
     ['GET', '/api/mentorships'],
     ['POST', '/api/mentorships'],
@@ -91,18 +98,18 @@ test('forum session rejects a valid JWT when its user does not exist', async () 
 });
 
 const roleDeniedRoutes = [
-    ['GET', '/api/users', 'STUDENT'],
-    ['PUT', '/api/mentors/profile', 'STUDENT'],
-    ['POST', '/api/groups', 'STUDENT'],
-    ['POST', '/api/mentorships', 'ADMIN'],
+    ['GET', '/api/users', 'STUDENT', 401],
+    ['PUT', '/api/mentors/profile', 'STUDENT', 403],
+    ['POST', '/api/groups', 'STUDENT', 401],
+    ['POST', '/api/mentorships', 'ADMIN', 403],
 ];
 
-for (const [method, path, role] of roleDeniedRoutes) {
+for (const [method, path, role, expectedStatus] of roleDeniedRoutes) {
     test(`${method} ${path} rejects authenticated ${role}`, async () => {
         const response = await request(app)
             [method.toLowerCase()](path)
             .set('Authorization', `Bearer ${tokenFor(role)}`);
 
-        assert.equal(response.status, 403);
+        assert.equal(response.status, expectedStatus);
     });
 }

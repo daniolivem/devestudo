@@ -1,0 +1,6 @@
+ALTER TABLE "User"
+ADD COLUMN "contactMethod" VARCHAR(100);
+
+ALTER TABLE "Mentorship"
+ADD COLUMN "mentorUnreadCount" INTEGER NOT NULL DEFAULT 0,
+ADD COLUMN "studentUnreadCount" INTEGER NOT NULL DEFAULT 0;

@@ -41,3 +41,11 @@ test('thread title still rejects more than 100 characters', () => {
         /100 caracteres/,
     );
 });
+
+test('thread can be marked resolved only with a boolean', () => {
+    assert.deepEqual(validateThreadInput({ resolved: true }, { partial: true }), { resolved: true });
+    assert.throws(
+        () => validateThreadInput({ resolved: 'true' }, { partial: true }),
+        /booleano/,
+    );
+});
