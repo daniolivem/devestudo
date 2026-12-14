@@ -1,6 +1,8 @@
 import { 
     findAllUsers, 
+    searchUsers,
     findUserById, 
+    findUserAdminContextById,
     findPublicProfileByUsername,
     updateUserProfile, 
     findUserPasswordById,
@@ -20,6 +22,7 @@ import {
 
 import bcrypt from 'bcrypt';
 import { normalizeUsername } from '../utils/username.js';
+import { recordAdminAction } from './admin.service.js';
 
 const VALID_ROLES = ['STUDENT', 'MENTOR', 'ADMIN'];
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -41,8 +44,29 @@ function validatePassword(password) {
 }
 
 
-export function getAllUsersService() {
-    return findAllUsers();
+export async function getAllUsersService(query = {}) {
+    const hasQuery = ['search', 'role', 'status', 'sort', 'order', 'page', 'limit']
+        .some((key) => query[key] !== undefined);
+    if (!hasQuery) return findAllUsers();
+
+    const page = Math.max(1, Number.parseInt(query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, Number.parseInt(query.limit, 10) || 20));
+    const role = query.role ? String(query.role).toUpperCase() : undefined;
+    const status = query.status ? String(query.status).toLowerCase() : undefined;
+    const sort = String(query.sort || 'createdAt');
+    const order = String(query.order || 'desc').toLowerCase();
+    const allowedSort = ['name', 'email', 'role', 'createdAt', 'updatedAt'];
+
+    if (role && !VALID_ROLES.includes(role)) throw fail('Filtro de role inválido', 400);
+    if (status && !['active', 'blocked'].includes(status)) throw fail('Filtro de status inválido', 400);
+    if (!allowedSort.includes(sort)) throw fail('Ordenação inválida', 400);
+    if (!['asc', 'desc'].includes(order)) throw fail('Direção de ordenação inválida', 400);
+
+    const search = typeof query.search === 'string' ? query.search.trim().slice(0, 100) : '';
+    const { items, total } = await searchUsers({
+        search, role, status, sort, order, skip: (page - 1) * limit, take: limit,
+    });
+    return { items, total, page, limit, totalPages: Math.ceil(total / limit) };
 }
 
 export async function updateProfileService(userId, profileData) {
@@ -337,7 +361,7 @@ export async function changePasswordService(userId, currentPassword, newPassword
     };
 }
 
-export async function createUserByAdminService(payload = {}) {
+export async function createUserByAdminService(payload = {}, actorId) {
     const { name, username, email, password, role = 'STUDENT' } = payload;
 
     if (!name || typeof name !== 'string' || !name.trim()) {
@@ -367,17 +391,19 @@ export async function createUserByAdminService(payload = {}) {
 
     const passwordHash = await bcrypt.hash(password, 10);
 
-    return createUserByAdmin({
+    const user = await createUserByAdmin({
         name: name.trim(),
         username: normalizedUsername,
         email: email.trim(),
         password: passwordHash,
         role,
     });
+    await recordAdminAction(actorId, 'ADMIN_USER_CREATED', 'USER', user.id, { role: user.role });
+    return user;
 }
 
 export async function updateUserByAdminService(actorId, userId, payload = {}) {
-    const user = await findUserById(userId);
+    const user = await findUserAdminContextById(userId);
 
     if (!user) {
         throw fail('Usuário não encontrado', 404);
@@ -446,7 +472,13 @@ export async function updateUserByAdminService(actorId, userId, payload = {}) {
         throw fail('Nenhum campo válido para atualização foi informado', 400);
     }
 
-    return updateUserByAdmin(userId, data);
+    const updated = await updateUserByAdmin(userId, data);
+    await recordAdminAction(actorId, 'ADMIN_USER_UPDATED', 'USER', userId, {
+        fields: Object.keys(data),
+        before: { role: user.role, isBlocked: user.isBlocked },
+        after: { role: updated.role, isBlocked: updated.isBlocked },
+    });
+    return updated;
 }
 
 export async function deleteUserByAdminService(actorId, userId) {
@@ -461,6 +493,7 @@ export async function deleteUserByAdminService(actorId, userId) {
     }
 
     await deleteUserByAdmin(userId);
+    await recordAdminAction(actorId, 'ADMIN_USER_DELETED', 'USER', userId, { role: user.role });
 
     return { message: 'Usuário removido com sucesso' };
 }

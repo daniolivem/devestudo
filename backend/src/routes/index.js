@@ -10,6 +10,7 @@ import threadRoutes from './thread.routes.js';
 import replyRoutes from './reply.routes.js';
 import forumCompatRoutes from './forum-compat.routes.js';
 import mentorshipCompatRoutes from './mentorship-compat.routes.js';
+import adminRoutes, { reportRouter } from './admin.routes.js';
 
 const router = Router();
 
@@ -29,6 +30,8 @@ router.get('/', (req, res) => {
 
 // User routes
 router.use('/users', userRoutes);
+router.use('/admin', adminRoutes);
+router.use('/reports', reportRouter);
 
 // Authentication routes
 router.use('/auth', authRoutes);

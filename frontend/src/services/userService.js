@@ -21,9 +21,13 @@ export function normalizeUser(user = {}) {
   };
 }
 
-export const listUsers = async () => {
-  const { data } = await api.get('/users');
-  return (Array.isArray(data) ? data : []).map(normalizeUser);
+export const listUsers = async (params) => {
+  const { data } = await api.get('/users', params ? { params } : undefined);
+  if (Array.isArray(data)) return data.map(normalizeUser);
+  return {
+    ...data,
+    items: (Array.isArray(data?.items) ? data.items : []).map(normalizeUser),
+  };
 };
 
 export const createUser = async (payload) => (await api.post('/users', payload)).data;

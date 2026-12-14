@@ -11,7 +11,7 @@ import {
 
 export async function getAllUsers(req, res, next) {
     try {
-        const users = await getAllUsersService();
+        const users = await getAllUsersService(req.query);
 
         return res.status(200).json(users);
     } catch (error) {
@@ -99,7 +99,7 @@ export async function changePassword(req, res, next) {
 
 export async function createUserByAdmin(req, res, next) {
     try {
-        const user = await createUserByAdminService(req.body);
+        const user = await createUserByAdminService(req.body, req.user.id);
 
         return res.status(201).json({
             success: true,

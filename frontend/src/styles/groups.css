@@ -6,6 +6,19 @@
   padding: 22px 20px;
 }
 
+.groups-filter-bar {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  align-items: end;
+}
+
+.group-pending-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
 .group-card {
   min-height: 270px;
   display: flex;

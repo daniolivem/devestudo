@@ -11,6 +11,7 @@ export default function Sidebar() {
     { to: '/dashboard', label: 'Home' },
     ...(isAdmin ? [{ to: '/users', label: 'Usuários' }] : []),
     ...(isAdmin ? [{ to: '/categories', label: 'Categorias' }] : []),
+    ...(isAdmin ? [{ to: '/admin/reports', label: 'Denúncias e auditoria' }] : []),
     { to: '/forum', label: 'Fórum' },
     { to: '/groups', label: 'Grupos' },
     { to: '/mentors', label: 'Mentoria' },

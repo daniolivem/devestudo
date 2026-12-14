@@ -4,8 +4,9 @@ import Avatar from "../ui/Avatar";
 import { Link } from "react-router-dom";
 import ForumContent from "./ForumContent";
 import { formatForumDate } from "../../utils/forum";
+import ReportButton from "../ui/ReportButton";
 
-export default function ReplyCard({ reply, isAdmin, onDelete, onUpvote }) {
+export default function ReplyCard({ reply, isAdmin, canReport = true, onDelete, onUpvote }) {
   const author = reply.user || reply.author;
   const authorName = reply.user?.name || reply.author?.name || reply.author || "Usuário";
 
@@ -38,6 +39,7 @@ export default function ReplyCard({ reply, isAdmin, onDelete, onUpvote }) {
               Excluir resposta
             </Button>
           )}
+          {canReport && <ReportButton targetType="REPLY" targetId={reply.id} />}
         </div>
       </div>
       <ForumContent>{reply.content}</ForumContent>

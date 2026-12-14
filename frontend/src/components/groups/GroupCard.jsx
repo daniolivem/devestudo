@@ -1,4 +1,5 @@
 import Button from "../ui/Button";
+import ReportButton from "../ui/ReportButton";
 
 export default function GroupCard({ group, isMentor, isAdmin = false, currentUserId, onOpen, onEdit, onDelete, onRequest, onLeave, busy = false }) {
   const isOwner = group.creatorId === currentUserId;
@@ -38,6 +39,7 @@ export default function GroupCard({ group, isMentor, isAdmin = false, currentUse
           )}
         </div>
         <div className="group-actions">
+          {!isOwner && <ReportButton targetType="GROUP" targetId={group.id} />}
           <Button className="btn--small" onClick={() => onOpen(group)} disabled={busy}>
             {canManage ? "Gerenciar" : "Abrir grupo"}
           </Button>

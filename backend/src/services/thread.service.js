@@ -1,6 +1,7 @@
 import * as threads from '../repositories/thread.repository.js';
 import * as replies from '../repositories/reply.repository.js';
 import * as votes from '../repositories/vote.repository.js';
+import { recordAdminAction } from './admin.service.js';
 
 const MAX_TITLE_LENGTH = 100;
 const MAX_CONTENT_LENGTH = 2000;
@@ -94,6 +95,12 @@ export async function listThreads(query, userId) {
         }
         where.resolved = String(query.resolved) === 'true';
     }
+    if (query.activity) {
+        const activity = String(query.activity);
+        const days = activity === '7d' ? 7 : activity === '30d' ? 30 : null;
+        if (!days) throw fail('Filtro de atividade inválido', 400);
+        where.updatedAt = { gte: new Date(Date.now() - days * 24 * 60 * 60 * 1000) };
+    }
     const search = String(query.search || query.q || '').trim();
     if (search) {
         where.OR = [
@@ -142,12 +149,18 @@ async function assertOwnerOrAdmin(id, user, repository) {
 export async function updateThread(id, data, user) {
     await assertOwnerOrAdmin(id, user, threads.findThreadOwner);
     const updated = await threads.updateThread(id, validateThreadInput(data, { partial: true }));
+    if (user.role === 'ADMIN') {
+        await recordAdminAction(user.id, 'ADMIN_THREAD_UPDATED', 'THREAD', id, { fields: Object.keys(data) });
+    }
     return formatThread(updated, user.id);
 }
 
 export async function deleteThread(id, user) {
     await assertOwnerOrAdmin(id, user, threads.findThreadOwner);
     await threads.deleteThread(id);
+    if (user.role === 'ADMIN') {
+        await recordAdminAction(user.id, 'ADMIN_THREAD_DELETED', 'THREAD', id);
+    }
     return { message: 'Tópico removido com sucesso' };
 }
 
@@ -163,6 +176,9 @@ export async function deleteReply(id, user) {
     const reply = await assertOwnerOrAdmin(id, user, replies.findReplyOwner);
     await replies.deleteReply(id);
     await threads.touchThread(reply.threadId);
+    if (user.role === 'ADMIN') {
+        await recordAdminAction(user.id, 'ADMIN_REPLY_DELETED', 'REPLY', id, { threadId: reply.threadId });
+    }
     return { message: 'Resposta removida com sucesso' };
 }
 

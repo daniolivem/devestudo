@@ -8,6 +8,7 @@ import { useAuthSession } from "../../hooks/useAuthSession";
 import { getErrorMessage } from "../../services/errors";
 import { getRoleLabel } from "../../services/userService";
 import api from "../../services/api";
+import ReportButton from "../../components/ui/ReportButton";
 
 export default function PublicProfile() {
   const { username } = useParams();
@@ -68,6 +69,9 @@ export default function PublicProfile() {
                   <p className="public-profile-username">@{profile.username}</p>
                   <h1 className="page-title">{profile.name}</h1>
                   <span className="status-badge">{getRoleLabel(profile.role)}</span>
+                  {profile.username !== sessionUser.username && (
+                    <ReportButton targetType="PROFILE" targetId={profile.username} />
+                  )}
                 </div>
               </div>
 

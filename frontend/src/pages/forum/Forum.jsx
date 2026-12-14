@@ -22,7 +22,11 @@ export default function Forum() {
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [tag, setTag] = useState('');
   const [sort, setSort] = useState('recent');
-  const [resolved, setResolved] = useState('');
+  const [resolved, setResolved] = useState(() => {
+    const value = new URLSearchParams(window.location.search).get('resolved');
+    return ['true', 'false'].includes(value) ? value : '';
+  });
+  const [activity, setActivity] = useState('');
   const [tags, setTags] = useState(forumTags);
   const [tagsError, setTagsError] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -33,6 +37,7 @@ export default function Forum() {
     tag,
     sort,
     resolved,
+    activity,
     page: currentPage,
     limit: itemsPerPage,
   });
@@ -153,6 +158,21 @@ export default function Forum() {
             <option value="true">Resolvidos</option>
           </select>
         </div>
+        <div className="input-group">
+          <label htmlFor="forum-activity">Atividade</label>
+          <select
+            id="forum-activity"
+            value={activity}
+            onChange={(event) => {
+              setActivity(event.target.value);
+              setCurrentPage(1);
+            }}
+          >
+            <option value="">Qualquer período</option>
+            <option value="7d">Últimos 7 dias</option>
+            <option value="30d">Últimos 30 dias</option>
+          </select>
+        </div>
       </div>
 
       <div className="chip-list forum-tag-filter" aria-label="Filtrar por tecnologia">
@@ -192,6 +212,7 @@ export default function Forum() {
               key={topic.id}
               topic={{
                 ...topic,
+                currentUserId: sessionUser.id,
                 tags: displayTags(topic.tags),
                 lastInteractionHours: interactionHours(topic.lastInteractionAt || topic.updatedAt || topic.createdAt),
                 repliesCount: topic.repliesCount ?? 0,

@@ -98,6 +98,24 @@
   margin-top: 0;
 }
 
+.dashboard-alerts,
+.dashboard-activity {
+  margin-bottom: 22px;
+}
+
+.dashboard-alert-list {
+  display: grid;
+}
+
+.dashboard-alert-list a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.dashboard-alert-list a:hover {
+  color: var(--primary);
+}
+
 .admin-panel {
   min-height: 0;
   padding: 18px;

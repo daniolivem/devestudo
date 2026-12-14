@@ -5,12 +5,12 @@ import {
     getAllUsers,
     updateUserByAdmin,
 } from '../controllers/user.controller.js';
-import { authMiddleware } from '../middlewares/auth.middleware.js';
+import { forumAuthMiddleware } from '../middlewares/forum-auth.middleware.js';
 import { authorizeRoles } from '../middlewares/role.middleware.js';
 
 const router = Router();
 
-router.use(authMiddleware, authorizeRoles('ADMIN'));
+router.use(forumAuthMiddleware, authorizeRoles('ADMIN'));
 
 /**
  * @swagger

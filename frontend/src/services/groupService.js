@@ -22,6 +22,7 @@ export function normalizeGroup(group = {}) {
     availability: group.availability || '',
     materialsUrl: group.materialsUrl || '',
     status: group.status || 'ACTIVE',
+    lastActivityAt: group.lastActivityAt || group.updatedAt || group.createdAt,
     creatorId: group.creatorId || group.creator?.id || '',
     creator: group.creator || null,
     members: approvedMembers,

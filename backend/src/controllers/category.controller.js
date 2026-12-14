@@ -16,7 +16,7 @@ export async function getCategories(req, res, next) {
 
 export async function createCategory(req, res, next) {
     try {
-        const category = await createCategoryService(req.body);
+        const category = await createCategoryService(req.body, req.user);
         return res.status(201).json({
             message: 'Categoria criada com sucesso',
             category,
@@ -28,7 +28,7 @@ export async function createCategory(req, res, next) {
 
 export async function updateCategory(req, res, next) {
     try {
-        const category = await updateCategoryService(req.params.id, req.body);
+        const category = await updateCategoryService(req.params.id, req.body, req.user);
         return res.status(200).json({
             message: 'Categoria atualizada com sucesso',
             category,
@@ -40,7 +40,7 @@ export async function updateCategory(req, res, next) {
 
 export async function deleteCategory(req, res, next) {
     try {
-        const result = await deleteCategoryService(req.params.id);
+        const result = await deleteCategoryService(req.params.id, req.user);
         return res.status(200).json(result);
     } catch (error) {
         return next(error);

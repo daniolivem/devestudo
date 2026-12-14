@@ -8,6 +8,7 @@ import { listGroups, normalizeGroup } from "../../services/groupService";
 import { listTopics } from "../../services/forumService";
 import { listMentors } from "../../services/mentorshipService";
 import { getErrorMessage, getRoleLabel, listUsers } from "../../services/userService";
+import { getDashboardMetrics } from "../../services/adminService";
 
 function EmptyState({ children }) {
   return <p className="modal-message">{children}</p>;
@@ -16,7 +17,10 @@ function EmptyState({ children }) {
 export default function Dashboard() {
   const navigate = useNavigate();
   const { user, loading: sessionLoading } = useAuthSession();
-  const [data, setData] = useState({ groups: [], topics: [], mentors: [], users: [], totalTopics: 0 });
+  const [data, setData] = useState({
+    groups: [], topics: [], mentors: [], users: [], totalTopics: 0,
+    metrics: null,
+  });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -32,9 +36,12 @@ export default function Dashboard() {
       try {
         const requests = [listGroups(), listTopics({ limit: 5 }), listMentors()];
 
-        if (user.role === "ADMIN") requests.push(listUsers());
+        if (user.role === "ADMIN") {
+          requests.push(listUsers({ page: 1, limit: 5, sort: "createdAt", order: "desc" }), getDashboardMetrics());
+        }
 
-        const [groups, topics, mentors, users = []] = await Promise.all(requests);
+        const [groups, topics, mentors, usersResponse = [], metrics = null] = await Promise.all(requests);
+        const users = Array.isArray(usersResponse) ? usersResponse : usersResponse.items;
 
         if (!active) return;
 
@@ -44,6 +51,7 @@ export default function Dashboard() {
           totalTopics: topics?.total || topics?.items?.length || 0,
           mentors,
           users,
+          metrics,
         });
       } catch (err) {
         if (active) setError(getErrorMessage(err));
@@ -64,10 +72,10 @@ export default function Dashboard() {
 
   const isAdmin = user.role === "ADMIN";
   const adminStats = [
-    { label: "Total de Usuários", value: data.users.length },
-    { label: "Grupos Ativos", value: data.groups.length },
-    { label: "Tópicos no Fórum", value: data.totalTopics },
-    { label: "Mentores", value: data.mentors.length },
+    { label: "Total de Usuários", value: data.metrics?.totalUsers ?? data.users.length },
+    { label: "Grupos Ativos", value: data.metrics?.activeGroups ?? data.groups.length },
+    { label: "Tópicos em aberto", value: data.metrics?.openThreads ?? data.totalTopics },
+    { label: "Mentores", value: data.metrics?.mentors ?? data.mentors.length },
   ];
 
   return (
@@ -94,6 +102,34 @@ export default function Dashboard() {
 
       {isAdmin ? (
         <>
+          <section className="card admin-panel dashboard-alerts">
+            <h2>Alertas que precisam de atenção</h2>
+            <div className="dashboard-alert-list">
+              <Link className="admin-summary-row text-link" to="/admin/reports?status=OPEN">
+                <span>Denúncias aguardando análise</span>
+                <strong>{data.metrics?.openReports ?? "—"}</strong>
+              </Link>
+              <Link className="admin-summary-row text-link" to="/groups?pending=true">
+                <span>Solicitações de entrada pendentes</span>
+                <strong>{data.metrics?.pendingGroupRequests ?? "—"}</strong>
+              </Link>
+              <Link className="admin-summary-row text-link" to="/forum?resolved=false">
+                <span>Tópicos ainda não resolvidos</span>
+                <strong>{data.metrics?.openThreads ?? data.totalTopics}</strong>
+              </Link>
+            </div>
+          </section>
+
+          <section className="card admin-panel dashboard-activity">
+            <h2>Atividade nos últimos 7 dias</h2>
+            <div className="stats-row">
+              <article className="stat-card"><p>Novos usuários</p><strong>{data.metrics?.activityLast7Days?.newUsers ?? "—"}</strong></article>
+              <article className="stat-card"><p>Novos grupos</p><strong>{data.metrics?.activityLast7Days?.newGroups ?? "—"}</strong></article>
+              <article className="stat-card"><p>Novos tópicos</p><strong>{data.metrics?.activityLast7Days?.newThreads ?? "—"}</strong></article>
+              <article className="stat-card"><p>Contas bloqueadas</p><strong>{data.metrics?.blockedUsers ?? "—"}</strong></article>
+            </div>
+          </section>
+
           <div className="stats-row">
             {adminStats.map((stat) => (
               <article className="card stat-card" key={stat.label}>
@@ -123,7 +159,7 @@ export default function Dashboard() {
                         <span className="role-pill">{getRoleLabel(item.role)}</span>
                       </div>
                       <span className={item.isBlocked ? "status-badge status-badge--blocked" : "status-badge"}>
-                        {item.status}
+                        {item.isBlocked ? "Bloqueado" : "Ativo"}
                       </span>
                     </article>
                   ))

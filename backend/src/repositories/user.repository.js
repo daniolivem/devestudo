@@ -9,10 +9,47 @@ export function findAllUsers() {
             photo: true,
             email: true,
             role: true,
+            isBlocked: true,
             createdAt: true,
             updatedAt: true
         },
     });
+}
+
+export async function searchUsers({ search, role, status, sort, order, skip, take } = {}) {
+    const where = {};
+    if (search) {
+        where.OR = [
+            { name: { contains: search, mode: 'insensitive' } },
+            { username: { contains: search, mode: 'insensitive' } },
+            { email: { contains: search, mode: 'insensitive' } },
+        ];
+    }
+    if (role) where.role = role;
+    if (status === 'blocked') where.isBlocked = true;
+    if (status === 'active') where.isBlocked = false;
+    const orderBy = { [sort]: order };
+    const [items, total] = await Promise.all([
+        prisma.user.findMany({
+            where,
+            orderBy: [orderBy, { id: 'asc' }],
+            skip,
+            take,
+            select: {
+                id: true,
+                name: true,
+                username: true,
+                photo: true,
+                email: true,
+                role: true,
+                isBlocked: true,
+                createdAt: true,
+                updatedAt: true,
+            },
+        }),
+        prisma.user.count({ where }),
+    ]);
+    return { items, total };
 }
 
 export function updateUserProfile(userId, profileData) {
@@ -66,6 +103,13 @@ export function findUserById(userId) {
             createdAt: true,
             updatedAt: true
         }
+    });
+}
+
+export function findUserAdminContextById(userId) {
+    return prisma.user.findUnique({
+        where: { id: userId },
+        select: { id: true, role: true, isBlocked: true },
     });
 }
 

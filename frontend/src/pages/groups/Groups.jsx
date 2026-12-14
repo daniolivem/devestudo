@@ -14,7 +14,7 @@ import { GROUP_LEVELS } from "../../services/groupService";
 
 const itemsPerPage = 10;
 
-function GroupsFilterBar({ filters, onChange, onReset }) {
+function GroupsFilterBar({ filters, onChange, onReset, isAdmin }) {
   return (
     <section className="card filter-bar groups-filter-bar" aria-label="Filtros de grupos">
       <div className="input-group">
@@ -25,6 +25,35 @@ function GroupsFilterBar({ filters, onChange, onReset }) {
           placeholder="React, Node.js, Python..."
         />
       </div>
+      {isAdmin && (
+        <div className="input-group">
+          <label>Status do grupo</label>
+          <select value={filters.status} onChange={(e) => onChange("status", e.target.value)}>
+            <option value="ACTIVE">Ativos</option>
+            <option value="CLOSED">Encerrados</option>
+            <option value="ALL">Todos</option>
+          </select>
+        </div>
+      )}
+      <div className="input-group">
+        <label>Ordenar por</label>
+        <select value={filters.sort} onChange={(e) => onChange("sort", e.target.value)}>
+          <option value="recent">Mais recentes</option>
+          <option value="oldest">Mais antigos</option>
+          <option value="activity">Atividade recente</option>
+          <option value="members">Mais membros</option>
+        </select>
+      </div>
+      {isAdmin && (
+        <label className="group-pending-filter">
+          <input
+            type="checkbox"
+            checked={filters.pending}
+            onChange={(e) => onChange("pending", e.target.checked)}
+          />
+          Apenas com solicitações pendentes
+        </label>
+      )}
       <div className="input-group">
         <label>Nível</label>
         <select value={filters.level} onChange={(e) => onChange("level", e.target.value)}>
@@ -60,7 +89,18 @@ export default function Groups() {
   const [editingGroup, setEditingGroup] = useState(null);
   const [managingGroup, setManagingGroup] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const [filters, setFilters] = useState({ technology: "", level: "", availability: "" });
+  const [filters, setFilters] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    const requestedStatus = params.get("status");
+    return {
+      technology: "",
+      level: "",
+      availability: "",
+      status: ["ACTIVE", "CLOSED", "ALL"].includes(requestedStatus) ? requestedStatus : "ACTIVE",
+      sort: "recent",
+      pending: params.get("pending") === "true",
+    };
+  });
   const {
     groups,
     loading,
@@ -73,7 +113,11 @@ export default function Groups() {
     deleteGroup,
     joinGroup,
     leaveGroup,
-  } = useGroups(filters);
+  } = useGroups({
+    ...filters,
+    status: isAdmin ? filters.status : "ACTIVE",
+    pending: isAdmin && filters.pending,
+  });
 
   const startIndex = (currentPage - 1) * itemsPerPage;
   const visibleAdminGroups = groups.slice(startIndex, startIndex + itemsPerPage);
@@ -84,7 +128,7 @@ export default function Groups() {
   }
 
   function resetFilters() {
-    setFilters({ technology: "", level: "", availability: "" });
+    setFilters({ technology: "", level: "", availability: "", status: "ACTIVE", sort: "recent", pending: false });
     setCurrentPage(1);
   }
 
@@ -162,7 +206,7 @@ export default function Groups() {
         </div>
       </header>
 
-      <GroupsFilterBar filters={filters} onChange={handleFilterChange} onReset={resetFilters} />
+      <GroupsFilterBar filters={filters} onChange={handleFilterChange} onReset={resetFilters} isAdmin={isAdmin} />
 
       {successMessage && <p role="status">{successMessage}</p>}
       {actionError && <p role="alert">{actionError}</p>}

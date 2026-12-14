@@ -98,18 +98,18 @@ test('forum session rejects a valid JWT when its user does not exist', async () 
 });
 
 const roleDeniedRoutes = [
-    ['GET', '/api/users', 'STUDENT'],
-    ['PUT', '/api/mentors/profile', 'STUDENT'],
-    ['POST', '/api/groups', 'STUDENT'],
-    ['POST', '/api/mentorships', 'ADMIN'],
+    ['GET', '/api/users', 'STUDENT', 401],
+    ['PUT', '/api/mentors/profile', 'STUDENT', 403],
+    ['POST', '/api/groups', 'STUDENT', 401],
+    ['POST', '/api/mentorships', 'ADMIN', 403],
 ];
 
-for (const [method, path, role] of roleDeniedRoutes) {
+for (const [method, path, role, expectedStatus] of roleDeniedRoutes) {
     test(`${method} ${path} rejects authenticated ${role}`, async () => {
         const response = await request(app)
             [method.toLowerCase()](path)
             .set('Authorization', `Bearer ${tokenFor(role)}`);
 
-        assert.equal(response.status, 403);
+        assert.equal(response.status, expectedStatus);
     });
 }

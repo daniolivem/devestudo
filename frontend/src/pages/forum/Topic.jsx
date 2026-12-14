@@ -8,6 +8,7 @@ import Pagination from '../../components/ui/Pagination';
 import ForumContent from '../../components/forum/ForumContent';
 import ReplyCard from '../../components/forum/ReplyCard';
 import VoteButton from '../../components/forum/VoteButton';
+import ReportButton from '../../components/ui/ReportButton';
 import { formatLastInteraction } from '../../utils/forum';
 import * as forum from '../../services/forumService';
 import { useAuthSession } from '../../hooks/useAuthSession';
@@ -286,6 +287,7 @@ export default function Topic() {
               <Button className="btn--small btn--danger" disabled={busy} onClick={handleDeleteTopic}>Excluir tópico</Button>
             </div>
           )}
+          {topic.userId !== sessionUser.id && <ReportButton targetType="THREAD" targetId={topic.id} />}
         </div>
         <div className="topic-detail-info-row">
           <p className="topic-meta">
@@ -363,6 +365,7 @@ export default function Topic() {
                 key={reply.id}
                 reply={reply}
                 isAdmin={isAdmin || reply.userId === sessionUser.id}
+                canReport={reply.userId !== sessionUser.id}
                 onDelete={() => handleDeleteReply(reply)}
                 onUpvote={() => handleVote(reply, 'reply')}
               />

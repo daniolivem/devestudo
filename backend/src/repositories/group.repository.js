@@ -1,9 +1,10 @@
 import prisma from '../config/database.js';
 
-export function findGroups({ technology, level, availability, status = 'ACTIVE' }) {
-    const where = {
-        status,
-    };
+export function findGroups({ technology, level, availability, status = 'ACTIVE', pending = false }) {
+    const where = {};
+
+    if (status !== 'ALL') where.status = status;
+    if (pending) where.members = { some: { status: 'PENDING' } };
 
     if (technology) {
         where.technology = {
@@ -52,6 +53,11 @@ export function findGroups({ technology, level, availability, status = 'ACTIVE' 
                         },
                     },
                 },
+            },
+            posts: {
+                take: 1,
+                orderBy: { createdAt: 'desc' },
+                select: { createdAt: true },
             },
         },
         orderBy: {

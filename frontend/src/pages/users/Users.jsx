@@ -183,19 +183,23 @@ export default function Users() {
   const [actionLoading, setActionLoading] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const [totalUsers, setTotalUsers] = useState(0);
+  const [filters, setFilters] = useState({ search: "", role: "", status: "", sort: "createdAt", order: "desc" });
 
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
 
     try {
-      setUsers(await userService.listUsers());
+      const result = await userService.listUsers({ ...filters, page: currentPage, limit: usersPerPage });
+      setUsers(result.items);
+      setTotalUsers(result.total);
     } catch (err) {
       setError(userService.getErrorMessage(err));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [currentPage, filters]);
 
   useEffect(() => {
     if (sessionUser?.role !== "ADMIN") return;
@@ -261,15 +265,12 @@ export default function Users() {
       "Usuário removido com sucesso.",
     );
 
-    setCurrentPage((page) => Math.min(page, Math.max(1, Math.ceil((users.length - 1) / usersPerPage))));
+    setCurrentPage((page) => Math.min(page, Math.max(1, Math.ceil((totalUsers - 1) / usersPerPage))));
   }
 
   if (sessionLoading) return <Layout><p role="status" className="sr-only">Validando sessão…</p></Layout>;
   if (!sessionUser) return <Navigate to="/" replace />;
   if (sessionUser.role !== "ADMIN") return <Navigate to="/dashboard" replace />;
-
-  const startIndex = (currentPage - 1) * usersPerPage;
-  const visibleUsers = users.slice(startIndex, startIndex + usersPerPage);
 
   return (
     <Layout>
@@ -288,6 +289,56 @@ export default function Users() {
       {error && <p role="alert">{error}</p>}
 
       <section className="card users-panel">
+        <div className="users-filters">
+          <div className="input-group">
+            <label htmlFor="users-search">Buscar usuário</label>
+            <input
+              id="users-search"
+              type="search"
+              value={filters.search}
+              placeholder="Nome, @usuário ou e-mail"
+              onChange={(event) => {
+                setFilters((current) => ({ ...current, search: event.target.value }));
+                setCurrentPage(1);
+              }}
+            />
+          </div>
+          <div className="input-group">
+            <label htmlFor="users-role">Role</label>
+            <select id="users-role" value={filters.role} onChange={(event) => {
+              setFilters((current) => ({ ...current, role: event.target.value }));
+              setCurrentPage(1);
+            }}>
+              <option value="">Todas</option>
+              {userService.userRoles.map((role) => <option key={role.value} value={role.value}>{role.label}</option>)}
+            </select>
+          </div>
+          <div className="input-group">
+            <label htmlFor="users-status">Status</label>
+            <select id="users-status" value={filters.status} onChange={(event) => {
+              setFilters((current) => ({ ...current, status: event.target.value }));
+              setCurrentPage(1);
+            }}>
+              <option value="">Todos</option>
+              <option value="active">Ativo</option>
+              <option value="blocked">Bloqueado</option>
+            </select>
+          </div>
+          <div className="input-group">
+            <label htmlFor="users-sort">Ordenar por</label>
+            <select id="users-sort" value={`${filters.sort}:${filters.order}`} onChange={(event) => {
+              const [sort, order] = event.target.value.split(":");
+              setFilters((current) => ({ ...current, sort, order }));
+              setCurrentPage(1);
+            }}>
+              <option value="createdAt:desc">Mais recentes</option>
+              <option value="createdAt:asc">Mais antigos</option>
+              <option value="name:asc">Nome A–Z</option>
+              <option value="name:desc">Nome Z–A</option>
+              <option value="email:asc">E-mail A–Z</option>
+            </select>
+          </div>
+        </div>
         <div className="users-table-head">
           <span>Usuário</span>
           <span>Role</span>
@@ -301,7 +352,7 @@ export default function Users() {
           <p className="modal-message">Nenhum usuário cadastrado.</p>
         ) : (
           <div className="list-divider">
-            {visibleUsers.map((user) => (
+            {users.map((user) => (
               <article className="users-table-row" key={user.id}>
                 <div className="user-identity">
                   <Avatar user={user} size="sm" />
@@ -332,7 +383,7 @@ export default function Users() {
                 </div>
 
                 <span className={user.isBlocked ? "status-badge status-badge--blocked" : "status-badge"}>
-                  {user.status}
+                  {user.isBlocked ? "Bloqueado" : "Ativo"}
                 </span>
 
                 <div className="users-actions">
@@ -354,7 +405,7 @@ export default function Users() {
 
         <Pagination
           currentPage={currentPage}
-          totalItems={users.length}
+          totalItems={totalUsers}
           itemsPerPage={usersPerPage}
           itemLabel="usuários"
           onPageChange={setCurrentPage}

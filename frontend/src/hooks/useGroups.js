@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as groupService from '../services/groupService';
 
-export function useGroups({ technology = '', level = '', availability = '' } = {}) {
+export function useGroups({ technology = '', level = '', availability = '', status = 'ACTIVE', sort = 'recent', pending = false } = {}) {
   const [groups, setGroups] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -15,14 +15,14 @@ export function useGroups({ technology = '', level = '', availability = '' } = {
     setError('');
 
     try {
-      const data = await groupService.listGroups({ technology, level, availability });
+      const data = await groupService.listGroups({ technology, level, availability, status, sort, pending: pending ? 'true' : undefined });
       setGroups((Array.isArray(data) ? data : []).map(groupService.normalizeGroup));
     } catch (err) {
       setError(groupService.getErrorMessage(err));
     } finally {
       setLoading(false);
     }
-  }, [technology, level, availability]);
+  }, [technology, level, availability, status, sort, pending]);
 
   useEffect(() => {
     let active = true;

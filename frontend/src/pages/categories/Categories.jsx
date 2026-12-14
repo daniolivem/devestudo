@@ -201,6 +201,7 @@ export default function Categories() {
               <article className="categories-table-row" key={category.id}>
                 <div className="user-identity">
                   <span className="chip">{category.name}</span>
+                  <span className="mini-meta">{category.usageCount ?? 0} tópicos</span>
                 </div>
                 <div className="users-actions">
                   <Button className="btn--small" onClick={() => setEditingCategory(category)} disabled={actionLoading}>

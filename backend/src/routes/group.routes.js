@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { authMiddleware } from '../middlewares/auth.middleware.js';
+import { forumAuthMiddleware } from '../middlewares/forum-auth.middleware.js';
 import { authorizeRoles } from '../middlewares/role.middleware.js';
 import {
     approveGroupMember,
@@ -22,7 +22,7 @@ import {
 
 const router = Router();
 
-router.use(authMiddleware);
+router.use(forumAuthMiddleware);
 
 /**
  * @swagger

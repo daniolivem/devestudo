@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as forum from '../services/forumService';
 
-export function useForumTopics({ search = '', tag = '', sort = 'recent', resolved = '', page = 1, limit = 20 } = {}) {
+export function useForumTopics({ search = '', tag = '', sort = 'recent', resolved = '', activity = '', page = 1, limit = 20 } = {}) {
   const [topics, setTopics] = useState([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -20,6 +20,7 @@ export function useForumTopics({ search = '', tag = '', sort = 'recent', resolve
         tag: tag || undefined,
         sort,
         resolved: resolved || undefined,
+        activity: activity || undefined,
         page,
         limit,
       }, controller.signal);
@@ -31,7 +32,7 @@ export function useForumTopics({ search = '', tag = '', sort = 'recent', resolve
     } finally {
       if (!controller.signal.aborted) setLoading(false);
     }
-  }, [search, tag, sort, resolved, page, limit]);
+  }, [search, tag, sort, resolved, activity, page, limit]);
 
   useEffect(() => {
     const request = window.setTimeout(() => { refresh(); }, 0);

@@ -3,6 +3,7 @@ import VoteButton from "./VoteButton";
 import Avatar from "../ui/Avatar";
 import { Link } from "react-router-dom";
 import { formatLastInteraction } from "../../utils/forum";
+import ReportButton from "../ui/ReportButton";
 
 export default function TopicCard({ topic, isAdmin, isMentor, canVote = true, onOpen, onEdit, onDelete, onUpvote }) {
   const canManage = isAdmin || topic.canManage || (isMentor && topic.createdByCurrentMentor);
@@ -117,6 +118,9 @@ export default function TopicCard({ topic, isAdmin, isMentor, canVote = true, on
             <br />
             respostas
           </p>
+        )}
+        {topic.userId !== topic.currentUserId && (
+          <ReportButton targetType="THREAD" targetId={topic.id} />
         )}
       </div>
     </article>

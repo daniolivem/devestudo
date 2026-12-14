@@ -41,6 +41,19 @@ enum MentorshipStatus {
   CANCELLED
 }
 
+enum ReportTarget {
+  THREAD
+  REPLY
+  GROUP
+  PROFILE
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
 //
 // USER
 //
@@ -70,19 +83,22 @@ model User {
   isBlocked Boolean @default(false)
 
   // RELATIONS
-  threads Thread[]
-  replies Reply[]
-  groupPosts GroupPost[]
+  threads          Thread[]
+  replies          Reply[]
+  groupPosts       GroupPost[]
   groupPostReplies GroupPostReply[]
-  threadVotes ThreadVote[]
-  replyVotes ReplyVote[]
+  threadVotes      ThreadVote[]
+  replyVotes       ReplyVote[]
 
   groupsCreated Group[]       @relation("GroupMentor")
   memberships   GroupMember[]
 
-  mentorSessions  Mentorship[] @relation("Mentor")
-  studentSessions Mentorship[] @relation("Student")
+  mentorSessions     Mentorship[]        @relation("Mentor")
+  studentSessions    Mentorship[]        @relation("Student")
   mentorshipMessages MentorshipMessage[]
+  reports            Report[]            @relation("ReportReporter")
+  reviewedReports    Report[]            @relation("ReportReviewer")
+  auditLogs          AuditLog[]
 }
 
 //
@@ -110,14 +126,14 @@ model Thread {
   threadCategories ThreadCategory[]
 
   replies Reply[]
-  votes ThreadVote[]
+  votes   ThreadVote[]
 }
 
 model ThreadCategory {
   threadId   String
   categoryId String
 
-  thread Thread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  thread   Thread   @relation(fields: [threadId], references: [id], onDelete: Cascade)
   category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
 
   @@id([threadId, categoryId])
@@ -132,26 +148,28 @@ model Reply {
   userId   String
   threadId String
 
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  thread Thread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  thread     Thread      @relation(fields: [threadId], references: [id], onDelete: Cascade)
   replyVotes ReplyVote[]
 }
 
 model ThreadVote {
-  threadId String
-  userId String
-  thread Thread @relation(fields: [threadId], references: [id], onDelete: Cascade)
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  threadId  String
+  userId    String
+  thread    Thread   @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
+
   @@id([threadId, userId])
 }
 
 model ReplyVote {
-  replyId String
-  userId String
-  reply Reply @relation(fields: [replyId], references: [id], onDelete: Cascade)
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  replyId   String
+  userId    String
+  reply     Reply    @relation(fields: [replyId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
+
   @@id([replyId, userId])
 }
 
@@ -204,8 +222,8 @@ model GroupPost {
   groupId  String
   authorId String
 
-  group   Group             @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  author  User              @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  group   Group            @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  author  User             @relation(fields: [authorId], references: [id], onDelete: Cascade)
   replies GroupPostReply[]
 
   @@index([groupId, createdAt])
@@ -231,17 +249,17 @@ model GroupPostReply {
 //
 
 model Mentorship {
-  id        String           @id @default(uuid())
-  status    MentorshipStatus @default(REQUESTED)
-  accessUrl String?          @db.VarChar(255)
-  message   String?          @db.VarChar(500)
-  email     String?          @db.VarChar(255)
-  rating    Int?
-  comment   String?          @db.VarChar(255)
-  mentorUnreadCount  Int      @default(0)
-  studentUnreadCount Int      @default(0)
-  createdAt DateTime         @default(now())
-  updatedAt DateTime         @updatedAt
+  id                 String           @id @default(uuid())
+  status             MentorshipStatus @default(REQUESTED)
+  accessUrl          String?          @db.VarChar(255)
+  message            String?          @db.VarChar(500)
+  email              String?          @db.VarChar(255)
+  rating             Int?
+  comment            String?          @db.VarChar(255)
+  mentorUnreadCount  Int              @default(0)
+  studentUnreadCount Int              @default(0)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
 
   mentorId  String
   studentId String
@@ -253,10 +271,10 @@ model Mentorship {
 }
 
 model MentorshipMessage {
-  id           String     @id @default(uuid())
-  content      String     @db.VarChar(1000)
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
+  id        String   @id @default(uuid())
+  content   String   @db.VarChar(1000)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   mentorshipId String
   senderId     String
@@ -265,4 +283,40 @@ model MentorshipMessage {
   sender     User       @relation(fields: [senderId], references: [id], onDelete: Cascade)
 
   @@index([mentorshipId, createdAt])
+}
+
+model Report {
+  id         String       @id @default(uuid())
+  targetType ReportTarget
+  targetId   String
+  reason     String       @db.VarChar(1000)
+  status     ReportStatus @default(OPEN)
+  resolution String?      @db.VarChar(1000)
+  createdAt  DateTime     @default(now())
+  reviewedAt DateTime?
+  reporterId String
+  reviewerId String?
+
+  reporter User  @relation("ReportReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  reviewer User? @relation("ReportReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+
+  @@unique([reporterId, targetType, targetId])
+  @@index([status, createdAt])
+  @@index([targetType, targetId])
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  action     String   @db.VarChar(100)
+  targetType String   @db.VarChar(50)
+  targetId   String   @db.VarChar(100)
+  details    Json?
+  createdAt  DateTime @default(now())
+  actorId    String?
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([actorId, createdAt])
+  @@index([targetType, targetId])
 }
