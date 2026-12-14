@@ -39,8 +39,8 @@ export default function MentorshipChatModal({ mentorship, currentUserId, onClose
       const data = await listMentorshipMessages(mentorship.id);
       setMessages(data.messages);
       setMeta({
-        locked: mentorship.status === "APPROVED" ? false : Boolean(data.locked),
-        deleted: mentorship.status === "COMPLETED" ? true : Boolean(data.deleted),
+        locked: Boolean(data.locked),
+        deleted: Boolean(data.deleted),
       });
       setError("");
     } catch (err) {
@@ -48,7 +48,7 @@ export default function MentorshipChatModal({ mentorship, currentUserId, onClose
     } finally {
       setLoading(false);
     }
-  }, [mentorship.id, mentorship.status]);
+  }, [mentorship.id]);
 
   useEffect(() => {
     const initial = window.setTimeout(load, 0);
@@ -122,7 +122,7 @@ export default function MentorshipChatModal({ mentorship, currentUserId, onClose
 
           {!loading && meta.deleted && (
             <p className="chat-notice">
-              As mensagens desta mentoria foram apagadas após a conclusão e a avaliação.
+              As mensagens desta mentoria foram apagadas após a conclusão.
             </p>
           )}
 
@@ -168,22 +168,25 @@ export default function MentorshipChatModal({ mentorship, currentUserId, onClose
         )}
 
         {!meta.locked && (
-          <form className="chat-form" onSubmit={handleSend}>
-            <textarea
-              value={content}
-              onChange={(event) => setContent(event.target.value)}
-              placeholder="Escreva uma mensagem..."
-              rows="2"
-              maxLength={1000}
-              disabled={sending}
-            />
-            <div className="chat-form-actions">
-              <span className="mini-meta">{content.length}/1000</span>
-              <Button className="btn--primary" type="submit" disabled={sending || !content.trim()}>
-                {sending ? "Enviando..." : "Enviar"}
-              </Button>
-            </div>
-          </form>
+          <>
+            <p className="mini-meta">Use esta conversa para combinar ou reagendar a sessão.</p>
+            <form className="chat-form" onSubmit={handleSend}>
+              <textarea
+                value={content}
+                onChange={(event) => setContent(event.target.value)}
+                placeholder="Escreva uma mensagem..."
+                rows="2"
+                maxLength={1000}
+                disabled={sending}
+              />
+              <div className="chat-form-actions">
+                <span className="mini-meta">{content.length}/1000</span>
+                <Button className="btn--primary" type="submit" disabled={sending || !content.trim()}>
+                  {sending ? "Enviando..." : "Enviar"}
+                </Button>
+              </div>
+            </form>
+          </>
         )}
       </section>
     </div>

@@ -3,12 +3,13 @@ import {
     findExistingMentorship,
     findMentorshipById,
     findMentorshipsForUser,
+    completeMentorship,
+    evaluateCompletedMentorship,
     updateMentorshipStatus,
 } from '../repositories/mentorship.repository.js';
 import {
     createMentorshipMessage,
     findMessagesByMentorship,
-    completeMentorshipWithEvaluation,
 } from '../repositories/mentorship-message.repository.js';
 import { findUserById } from '../repositories/group.repository.js';
 import { validateMentorshipRating, validateMentorshipRequest } from './feature-checks.service.js';
@@ -86,11 +87,31 @@ export async function updateMentorshipStatusService(userId, mentorshipId, status
         throw fail('Apenas o mentor pode aprovar ou concluir a mentoria', 403);
     }
 
-    if (mentorship.status === 'COMPLETED' && status !== 'COMPLETED') {
-        throw fail('Mentorias concluídas não podem ter o status alterado', 400);
+    const allowedTransitions = {
+        REQUESTED: ['APPROVED', 'CANCELLED'],
+        APPROVED: ['CANCELLED', 'COMPLETED'],
+        COMPLETED: [],
+        CANCELLED: [],
+    };
+
+    if (!allowedTransitions[mentorship.status]?.includes(status)) {
+        throw fail('Esta mentoria não pode ser alterada a partir do status atual', 409);
     }
 
-    return updateMentorshipStatus(mentorshipId, { status });
+    if (status === 'COMPLETED') {
+        const completed = await completeMentorship(mentorshipId);
+        if (!completed) {
+            throw fail('A mentoria foi atualizada por outra ação. Atualize a página e tente novamente.', 409);
+        }
+        return completed;
+    }
+
+    const updated = await updateMentorshipStatus(mentorshipId, status, mentorship.status);
+    if (!updated) {
+        throw fail('A mentoria foi atualizada por outra ação. Atualize a página e tente novamente.', 409);
+    }
+
+    return updated;
 }
 
 export async function evaluateMentorshipService(userId, mentorshipId, payload = {}) {
@@ -100,21 +121,31 @@ export async function evaluateMentorshipService(userId, mentorshipId, payload = 
         throw fail('Solicitação de mentoria não encontrada', 404);
     }
 
-    if (mentorship.mentorId !== userId && mentorship.studentId !== userId) {
-        throw fail('Apenas usuários envolvidos podem avaliar esta mentoria', 403);
+    if (mentorship.studentId !== userId) {
+        throw fail('Apenas o aluno pode avaliar esta mentoria', 403);
     }
 
-    if (!['APPROVED', 'COMPLETED'].includes(mentorship.status)) {
-        throw fail('A mentoria só pode ser avaliada após aprovação', 400);
+    if (mentorship.status !== 'COMPLETED') {
+        throw fail('A mentoria só pode ser avaliada após a conclusão pelo mentor', 400);
+    }
+
+    if (Number.isInteger(mentorship.rating)) {
+        throw fail('Esta mentoria já foi avaliada', 409);
     }
 
     const { rating, comment } = payload;
     validateMentorshipRating({ rating, comment });
 
-    return completeMentorshipWithEvaluation(mentorshipId, {
+    const evaluated = await evaluateCompletedMentorship(mentorshipId, {
         rating,
         comment,
     });
+
+    if (!evaluated) {
+        throw fail('Esta mentoria já foi avaliada', 409);
+    }
+
+    return evaluated;
 }
 
 export async function evaluateMentorshipFromBodyService(userId, payload = {}) {
@@ -133,7 +164,8 @@ export async function evaluateMentorshipFromBodyService(userId, payload = {}) {
         (mentorship) =>
             mentorship.studentId === userId &&
             mentorship.mentorId === payload.mentorId &&
-            ['APPROVED', 'COMPLETED'].includes(mentorship.status)
+            mentorship.status === 'COMPLETED' &&
+            !Number.isInteger(mentorship.rating)
     );
 
     if (!evaluable) {
@@ -150,7 +182,7 @@ export async function listMentorshipMessagesService(userId, mentorshipId) {
         throw fail('Solicitação de mentoria não encontrada', 404);
     }
 
-    const deleted = mentorship.status === 'COMPLETED' && Number.isInteger(mentorship.rating);
+    const deleted = mentorship.status === 'COMPLETED';
 
     if (deleted) {
         return {
@@ -161,7 +193,8 @@ export async function listMentorshipMessagesService(userId, mentorshipId) {
         };
     }
 
-    const messages = await findMessagesByMentorship(mentorshipId);
+    const readerRole = mentorship.mentorId === userId ? 'mentor' : 'student';
+    const messages = await findMessagesByMentorship(mentorshipId, readerRole);
 
     return {
         mentorshipId,
@@ -196,11 +229,18 @@ export async function sendMentorshipMessageService(userId, mentorshipId, content
         throw fail(`A mensagem deve ter no máximo 1000 caracteres`, 400);
     }
 
-    return createMentorshipMessage({
+    const message = await createMentorshipMessage({
         mentorshipId,
         senderId: userId,
         content: normalizedContent,
+        recipientRole: mentorship.studentId === userId ? 'mentor' : 'student',
     });
+
+    if (!message) {
+        throw fail('As mensagens desta mentoria estão bloqueadas.', 409);
+    }
+
+    return message;
 }
 
 async function findMentorshipForParticipant(userId, mentorshipId) {

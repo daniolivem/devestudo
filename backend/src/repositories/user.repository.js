@@ -36,6 +36,7 @@ export function updateUserProfile(userId, profileData) {
                 availability: true,
                 mentorTechnologies: true,
                 calendlyUrl: true,
+                contactMethod: true,
                 updatedAt: true
             }
         });      
@@ -61,6 +62,7 @@ export function findUserById(userId) {
             availability: true,
             mentorTechnologies: true,
             calendlyUrl: true,
+            contactMethod: true,
             createdAt: true,
             updatedAt: true
         }
@@ -85,6 +87,7 @@ export function findPublicProfileByUsername(username) {
             availability: true,
             mentorTechnologies: true,
             calendlyUrl: true,
+            contactMethod: true,
             mentorSessions: {
                 where: {
                     status: 'COMPLETED',

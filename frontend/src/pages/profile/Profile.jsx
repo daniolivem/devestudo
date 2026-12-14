@@ -37,6 +37,7 @@ function isValidUrl(value) {
 function MentorPreferencesSection({ profile, onSaved }) {
   const [mentorTechnologies, setMentorTechnologies] = useState(profile.mentorTechnologies || []);
   const [calendlyUrl, setCalendlyUrl] = useState(profile.calendlyUrl || "");
+  const [contactMethod, setContactMethod] = useState(profile.contactMethod || "");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
@@ -77,6 +78,7 @@ function MentorPreferencesSection({ profile, onSaved }) {
       const { data } = await api.put("/mentors/profile", {
         mentorTechnologies,
         calendlyUrl: calendlyUrl || null,
+        contactMethod: contactMethod.trim() || null,
       });
       setSuccess("Preferências de mentor salvas com sucesso.");
       onSaved?.(data);
@@ -108,6 +110,17 @@ function MentorPreferencesSection({ profile, onSaved }) {
             ))}
           </div>
         </fieldset>
+
+        <div className="input-group">
+          <label>Meio de contato</label>
+          <input
+            value={contactMethod}
+            onChange={(e) => setContactMethod(e.target.value)}
+            placeholder="Ex.: Google Meet, Discord, WhatsApp"
+            maxLength={100}
+          />
+          <span className="mini-meta">{contactMethod.length}/100</span>
+        </div>
 
         <div className="input-group">
           <label>Link de agendamento (Calendly)</label>

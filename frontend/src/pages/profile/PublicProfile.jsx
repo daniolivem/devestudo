@@ -97,6 +97,11 @@ export default function PublicProfile() {
                     <strong>Disponibilidade:</strong> {profile.availability}
                   </span>
                 )}
+                {isMentor && profile.contactMethod && (
+                  <span>
+                    <strong>Meio de contato:</strong> {profile.contactMethod}
+                  </span>
+                )}
                 {profile.knowledgeLevel && (
                   <span>
                     <strong>Nível:</strong> {profile.knowledgeLevel}

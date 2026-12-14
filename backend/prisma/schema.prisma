@@ -65,6 +65,7 @@ model User {
 
   mentorTechnologies String[] @default([])
   calendlyUrl        String?  @db.VarChar(255)
+  contactMethod      String?  @db.VarChar(100)
 
   isBlocked Boolean @default(false)
 
@@ -237,6 +238,8 @@ model Mentorship {
   email     String?          @db.VarChar(255)
   rating    Int?
   comment   String?          @db.VarChar(255)
+  mentorUnreadCount  Int      @default(0)
+  studentUnreadCount Int      @default(0)
   createdAt DateTime         @default(now())
   updatedAt DateTime         @updatedAt
 

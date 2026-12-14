@@ -65,7 +65,7 @@ export default function MentorshipRequestModal({ mentor, onClose, onConfirm, err
         <div className="mentor-session-summary">
           <p>
             Após sua solicitação, o mentor poderá aprovar o pedido e combinar canal, horário e formato da conversa
-            conforme as preferências abaixo.
+            conforme as preferências abaixo. Use o chat da mentoria para combinar ou reagendar a sessão.
           </p>
 
           <div className="mentor-session-details">
@@ -74,8 +74,8 @@ export default function MentorshipRequestModal({ mentor, onClose, onConfirm, err
               <span>{mentor.availability}</span>
             </div>
             <div>
-              <strong>Canal</strong>
-              <span>{mentor.channel}</span>
+              <strong>Meio de contato</strong>
+              <span>{mentor.contactMethod}</span>
             </div>
             <div>
               <strong>Formato</strong>

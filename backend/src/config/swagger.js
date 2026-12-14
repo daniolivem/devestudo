@@ -133,6 +133,7 @@ const swaggerDefinition = {
                 properties: {
                     mentorTechnologies: { type: 'array', items: { type: 'string' }, maxItems: 3 },
                     calendlyUrl: { type: 'string', format: 'uri' },
+                    contactMethod: { type: 'string', maxLength: 100, example: 'Google Meet ou Discord' },
                 },
             },
             Group: {

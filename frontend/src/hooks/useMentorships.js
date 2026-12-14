@@ -9,8 +9,8 @@ export function useMentorships() {
   const [actionError, setActionError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
 
-  const refresh = useCallback(async () => {
-    setLoading(true);
+  const refresh = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setLoading(true);
     setError('');
 
     try {
@@ -18,7 +18,7 @@ export function useMentorships() {
     } catch (err) {
       setError(mentorshipService.getErrorMessage(err));
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
@@ -26,8 +26,14 @@ export function useMentorships() {
     const request = window.setTimeout(() => {
       refresh();
     }, 0);
+    const interval = window.setInterval(() => {
+      refresh({ silent: true });
+    }, 30000);
 
-    return () => window.clearTimeout(request);
+    return () => {
+      window.clearTimeout(request);
+      window.clearInterval(interval);
+    };
   }, [refresh]);
 
   async function runAction(action, successText) {
@@ -63,10 +69,14 @@ export function useMentorships() {
   }
 
   function updateMentorshipStatus(mentorshipId, status) {
-    const label = status === 'APPROVED' ? 'aprovada' : 'cancelada';
+    const labels = {
+      APPROVED: 'aprovada',
+      CANCELLED: 'cancelada',
+      COMPLETED: 'concluída',
+    };
     return runAction(
       () => mentorshipService.updateMentorshipStatus(mentorshipId, status),
-      `Mentoria ${label} com sucesso.`,
+      `Mentoria ${labels[status] || 'atualizada'} com sucesso.`,
     );
   }
 

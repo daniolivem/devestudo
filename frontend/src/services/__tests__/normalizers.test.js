@@ -49,7 +49,7 @@ describe('normalizeMentor', () => {
     expect(mentor.hasRating).toBe(true);
     expect(mentor.tags).toEqual(['React']);
     expect(mentor.photo).toBe('https://example.com/ana.jpg');
-    expect(mentor.channel).toBe('https://linkedin.com/in/ana');
+    expect(mentor.contactMethod).toBe('A combinar');
     expect(mentor.githubUrl).toBe('');
     expect(mentor.linkedinUrl).toBe('https://linkedin.com/in/ana');
   });
@@ -59,19 +59,31 @@ describe('normalizeMentorship', () => {
   it('resolve o status e a permissão de avaliação', () => {
     const mentorship = normalizeMentorship({
       id: 'me1',
-      status: 'APPROVED',
+      status: 'COMPLETED',
       message: 'Quero aprender React',
       email: 'aluno@email.com',
       mentor: { name: 'Ana', photo: 'https://example.com/ana.jpg' },
       student: { name: 'Bia', photo: 'https://example.com/bia.jpg' },
     });
 
-    expect(mentorship.statusInfo.label).toBe('Aprovada');
+    expect(mentorship.statusInfo.label).toBe('Concluída');
     expect(mentorship.canEvaluate).toBe(true);
     expect(mentorship.message).toBe('Quero aprender React');
     expect(mentorship.contactEmail).toBe('aluno@email.com');
     expect(mentorship.mentorPhoto).toBe('https://example.com/ana.jpg');
     expect(mentorship.studentPhoto).toBe('https://example.com/bia.jpg');
+  });
+
+  it('não permite avaliar antes da conclusão e normaliza mensagens não lidas', () => {
+    const mentorship = normalizeMentorship({
+      status: 'APPROVED',
+      mentorUnreadCount: 2,
+      studentUnreadCount: 1,
+    });
+
+    expect(mentorship.canEvaluate).toBe(false);
+    expect(mentorship.mentorUnreadCount).toBe(2);
+    expect(mentorship.studentUnreadCount).toBe(1);
   });
 });
 

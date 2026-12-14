@@ -11,7 +11,7 @@ export const mentorshipStatus = {
   },
   COMPLETED: {
     label: 'Concluída',
-    description: 'Mentoria finalizada e avaliada.',
+    description: 'Mentoria finalizada. O aluno pode deixar uma avaliação.',
   },
   CANCELLED: {
     label: 'Cancelada',
@@ -54,7 +54,7 @@ export function normalizeMentor(mentor = {}) {
     sessions: Number(mentor.sessions) || 0,
     evaluations: Number(mentor.evaluations) || 0,
     availability: mentor.availability || 'A combinar',
-    channel: mentor.calendlyUrl || githubUrl || linkedinUrl || 'A combinar',
+    contactMethod: mentor.contactMethod || 'A combinar',
     calendlyUrl: mentor.calendlyUrl || '',
     githubUrl,
     linkedinUrl,
@@ -86,8 +86,10 @@ export function normalizeMentorship(mentorship = {}) {
     accessUrl: mentorship.accessUrl || '',
     createdAt: mentorship.createdAt,
     statusInfo: mentorshipStatus[mentorship.status] || mentorshipStatus.REQUESTED,
-    canEvaluate: ['APPROVED', 'COMPLETED'].includes(mentorship.status),
+    canEvaluate: mentorship.status === 'COMPLETED' && !Number.isInteger(mentorship.rating),
     wasEvaluated: Number.isInteger(mentorship.rating),
+    mentorUnreadCount: Number(mentorship.mentorUnreadCount) || 0,
+    studentUnreadCount: Number(mentorship.studentUnreadCount) || 0,
   };
 }
 

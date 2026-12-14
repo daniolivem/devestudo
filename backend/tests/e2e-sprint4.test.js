@@ -94,6 +94,17 @@ test('Sprint 4 integration: auth, groups, mentorship, categories and Prisma', { 
         assert.equal(updateMentorBio.body.user.socialNetwork, 'https://github.com/mentor-e2e');
         assert.equal(updateMentorBio.body.user.linkedinUrl, 'https://www.linkedin.com/in/mentor-e2e');
 
+        const updateMentorPreferences = await request(app)
+            .put('/api/mentors/profile')
+            .set('Authorization', `Bearer ${mentor.token}`)
+            .send({
+                mentorTechnologies: ['React'],
+                calendlyUrl: 'https://calendly.com/mentor-e2e',
+                contactMethod: 'Google Meet',
+            });
+        assert.equal(updateMentorPreferences.status, 200, JSON.stringify(updateMentorPreferences.body));
+        assert.equal(updateMentorPreferences.body.contactMethod, 'Google Meet');
+
         const publicProfile = await request(app)
             .get(`/api/profile/public/${mentor.user.username}`)
             .set('Authorization', `Bearer ${student.token}`);
@@ -102,6 +113,7 @@ test('Sprint 4 integration: auth, groups, mentorship, categories and Prisma', { 
         assert.equal(publicProfile.body.user.name, 'Mentor E2E');
         assert.equal(publicProfile.body.user.socialNetwork, 'https://github.com/mentor-e2e');
         assert.equal(publicProfile.body.user.linkedinUrl, 'https://www.linkedin.com/in/mentor-e2e');
+        assert.equal(publicProfile.body.user.contactMethod, 'Google Meet');
         assert.equal(Object.hasOwn(publicProfile.body.user, 'id'), false);
         assert.equal(Object.hasOwn(publicProfile.body.user, 'email'), false);
 
@@ -478,12 +490,49 @@ test('Sprint 4 integration: auth, groups, mentorship, categories and Prisma', { 
             .send({ content: 'Pode sim, às 18h.' });
         assert.equal(mentorChatSend.status, 201, JSON.stringify(mentorChatSend.body));
 
+        const mentorUnreadList = await request(app)
+            .get('/api/mentorships')
+            .set('Authorization', `Bearer ${mentor.token}`);
+        const mentorUnreadMentorship = mentorUnreadList.body.find((item) => item.id === mentorshipId);
+        assert.equal(mentorUnreadMentorship.mentorUnreadCount, 1);
+
         const mentorMessages = await request(app)
             .get(`/api/mentorships/${mentorshipId}/messages`)
             .set('Authorization', `Bearer ${mentor.token}`);
         assert.equal(mentorMessages.status, 200, JSON.stringify(mentorMessages.body));
         assert.equal(mentorMessages.body.locked, false);
         assert.equal(mentorMessages.body.messages.length, 2);
+
+        const studentUnreadList = await request(app)
+            .get('/api/mentorships')
+            .set('Authorization', `Bearer ${student.token}`);
+        const studentUnreadMentorship = studentUnreadList.body.find((item) => item.id === mentorshipId);
+        assert.equal(studentUnreadMentorship.studentUnreadCount, 1);
+
+        const prematureEvaluation = await request(app)
+            .post('/api/mentorias/avaliar')
+            .set('Authorization', `Bearer ${student.token}`)
+            .send({ mentorshipId, rating: 5, comment: 'Ainda não concluída' });
+        assert.equal(prematureEvaluation.status, 400);
+
+        const mentorEvaluation = await request(app)
+            .post('/api/mentorias/avaliar')
+            .set('Authorization', `Bearer ${mentor.token}`)
+            .send({ mentorshipId, rating: 5, comment: 'Avaliação do mentor' });
+        assert.equal(mentorEvaluation.status, 403);
+
+        const completeMentorship = await request(app)
+            .patch(`/api/mentorships/${mentorshipId}/status`)
+            .set('Authorization', `Bearer ${mentor.token}`)
+            .send({ status: 'COMPLETED' });
+        assert.equal(completeMentorship.status, 200, JSON.stringify(completeMentorship.body));
+        assert.equal(completeMentorship.body.mentorship.status, 'COMPLETED');
+
+        const deletedMessages = await request(app)
+            .get(`/api/mentorships/${mentorshipId}/messages`)
+            .set('Authorization', `Bearer ${student.token}`);
+        assert.deepEqual(deletedMessages.body.messages, []);
+        assert.equal(deletedMessages.body.deleted, true);
 
         const invalidRating = await request(app)
             .post('/api/mentorias/avaliar')
@@ -503,6 +552,13 @@ test('Sprint 4 integration: auth, groups, mentorship, categories and Prisma', { 
         assert.equal(mentorshipDb.status, 'COMPLETED');
         assert.equal(mentorshipDb.rating, 5);
         assert.equal(mentorshipDb.comment, 'Excelente mentoria');
+        assert.equal(await prisma.mentorshipMessage.count({ where: { mentorshipId } }), 0);
+
+        const duplicateEvaluation = await request(app)
+            .post('/api/mentorias/avaliar')
+            .set('Authorization', `Bearer ${student.token}`)
+            .send({ mentorshipId, rating: 4, comment: 'Segunda avaliação' });
+        assert.equal(duplicateEvaluation.status, 409);
 
         const publicMentorProfile = await request(app)
             .get(`/api/profile/public/${mentor.user.username}`)
@@ -523,6 +579,7 @@ test('Sprint 4 integration: auth, groups, mentorship, categories and Prisma', { 
         assert.ok(mentorItem);
         assert.equal(mentorItem.rating, 5);
         assert.equal(mentorItem.sessions, 1);
+        assert.equal(mentorItem.contactMethod, 'Google Meet');
 
         // ------------------------------------------------------------
         // Categorias: CRUD com JWT de admin e vínculo com thread

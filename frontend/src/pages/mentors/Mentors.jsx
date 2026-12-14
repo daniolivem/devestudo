@@ -15,6 +15,7 @@ import { useMentorships } from "../../hooks/useMentorships";
 import { mentorshipStatus, TECHNOLOGIES } from "../../services/mentorshipService";
 
 const itemsPerPage = 4;
+const mentorItemsPerPage = 5;
 
 function formatDate(value) {
   if (!value) return "Data não informada";
@@ -26,14 +27,32 @@ function StatusBadge({ status }) {
   return <span className="status-badge">{info.label}</span>;
 }
 
-function paginateItems(items, page) {
-  const totalPages = Math.max(1, Math.ceil(items.length / itemsPerPage));
+function MentorshipNotifications({ pendingRequests, unreadMessages }) {
+  if (!pendingRequests && !unreadMessages) return null;
+
+  const notices = [];
+  if (pendingRequests) {
+    notices.push(`${pendingRequests} solicitação${pendingRequests === 1 ? "" : "ões"} aguardando resposta`);
+  }
+  if (unreadMessages) {
+    notices.push(`${unreadMessages} mensagem${unreadMessages === 1 ? "" : "s"} não lida${unreadMessages === 1 ? "" : "s"}`);
+  }
+
+  return (
+    <p className="mentorship-notifications" role="status" aria-live="polite">
+      {notices.join(" · ")}
+    </p>
+  );
+}
+
+function paginateItems(items, page, pageSize = itemsPerPage) {
+  const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
   const currentPage = Math.min(page, totalPages);
-  const startIndex = (currentPage - 1) * itemsPerPage;
+  const startIndex = (currentPage - 1) * pageSize;
 
   return {
     currentPage,
-    items: items.slice(startIndex, startIndex + itemsPerPage),
+    items: items.slice(startIndex, startIndex + pageSize),
   };
 }
 
@@ -46,6 +65,9 @@ function MentorshipRow({ mentorship, perspective = "student", children }) {
   const counterpartUsername = perspective === "mentor" ? mentorship.mentorUsername : mentorship.studentUsername;
   const counterpartPhoto = perspective === "mentor" ? mentorship.mentorPhoto : mentorship.studentPhoto;
   const counterpartRole = perspective === "mentor" ? "Mentor:" : "Aluno:";
+  const unreadMessages = perspective === "mentor"
+    ? mentorship.mentorUnreadCount
+    : mentorship.studentUnreadCount;
 
   return (
     <article className="mentorship-row">
@@ -70,7 +92,11 @@ function MentorshipRow({ mentorship, perspective = "student", children }) {
         {perspective === "mentor" && mentorship.contactEmail && (
           <p className="mini-meta">E-mail para contato: {mentorship.contactEmail}</p>
         )}
-        <p className="mentorship-message">{info.description}</p>
+        <p className="mentorship-message">
+          {mentorship.wasEvaluated && mentorship.status === "COMPLETED"
+            ? "Mentoria finalizada e avaliada."
+            : info.description}
+        </p>
         {mentorship.wasEvaluated && (
           <div className="mentor-rating-display">
             <StarRating value={mentorship.rating} readOnly />
@@ -81,6 +107,11 @@ function MentorshipRow({ mentorship, perspective = "student", children }) {
       </div>
       <div className="mentorship-side">
         <StatusBadge status={mentorship.status} />
+        {unreadMessages > 0 && (
+          <span className="mentorship-unread-badge" aria-label={`${unreadMessages} mensagens não lidas`}>
+            {unreadMessages} não lida{unreadMessages === 1 ? "" : "s"}
+          </span>
+        )}
         {children}
       </div>
     </article>
@@ -111,6 +142,7 @@ export default function Mentors() {
   const [availablePage, setAvailablePage] = useState(1);
   const [evaluatedPage, setEvaluatedPage] = useState(1);
   const [otherPage, setOtherPage] = useState(1);
+  const [receivedPage, setReceivedPage] = useState(1);
   const { mentors, loading: mentorsLoading, error: mentorsError } = useMentors({ technology });
   const {
     mentorships,
@@ -122,6 +154,7 @@ export default function Mentors() {
     requestMentorship,
     evaluateMentorship,
     updateMentorshipStatus,
+    refresh,
     clearMessages,
   } = useMentorships();
   const [selectedMentor, setSelectedMentor] = useState(null);
@@ -157,6 +190,23 @@ export default function Mentors() {
     }
   }
 
+  function handleConfirmedStatus(mentorship, status) {
+    const prompts = {
+      CANCELLED: "Cancelar esta mentoria? A conversa será bloqueada.",
+      COMPLETED: "Concluir esta mentoria? O histórico da conversa será apagado e o aluno poderá avaliá-la.",
+      APPROVED: "Aprovar esta solicitação de mentoria?",
+    };
+
+    if (window.confirm(prompts[status])) {
+      return handleStatus(mentorship.id, status);
+    }
+  }
+
+  function closeChat() {
+    setChatMentorship(null);
+    refresh({ silent: true });
+  }
+
   function openEvaluation(mentorship) {
     clearMessages();
     setEvaluationMentorship(mentorship);
@@ -170,6 +220,13 @@ export default function Mentors() {
   const isAdmin = user.role === "ADMIN";
   const isMentor = user.role === "MENTOR";
   const receivedMentorships = mentorships.filter((mentorship) => mentorship.mentorId === user.id);
+  const pagedReceivedMentorships = paginateItems(receivedMentorships, receivedPage, mentorItemsPerPage);
+  const pendingRequests = (isMentor ? receivedMentorships : mentorships)
+    .filter((mentorship) => mentorship.status === "REQUESTED").length;
+  const unreadMessages = mentorships.reduce(
+    (total, mentorship) => total + (isMentor ? mentorship.mentorUnreadCount : mentorship.studentUnreadCount),
+    0,
+  );
   const evaluatedMentorships = mentorships.filter((mentorship) => mentorship.wasEvaluated);
   const otherMentorships = mentorships.filter((mentorship) => !mentorship.wasEvaluated);
   const pagedMentors = paginateItems(mentors, availablePage);
@@ -212,7 +269,7 @@ export default function Mentors() {
             <div className="admin-mentors-head">
               <span>Mentor</span>
               <span>Disponibilidade</span>
-              <span>Canal</span>
+              <span>Meio de contato</span>
               <span>Avaliação</span>
             </div>
           )}
@@ -240,7 +297,7 @@ export default function Mentors() {
                   </div>
                 </div>
                 <span>{mentor.availability}</span>
-                <span>{mentor.channel}</span>
+                <span>{mentor.contactMethod}</span>
                 <span>
                   {mentor.hasRating ? `${mentor.rating.toFixed(1)} / 5.0` : "Sem avaliações"}
                   <br />
@@ -265,6 +322,7 @@ export default function Mentors() {
         {successMessage && <p role="status">{successMessage}</p>}
         {actionError && <p role="alert">{actionError}</p>}
         {mentorshipsError && <p role="alert">{mentorshipsError}</p>}
+        <MentorshipNotifications pendingRequests={pendingRequests} unreadMessages={unreadMessages} />
 
         <section className="card mentorship-status-panel">
           <div className="mentorship-section-header">
@@ -280,21 +338,21 @@ export default function Mentors() {
             <p className="modal-message">Nenhuma solicitação de mentoria recebida até agora.</p>
           ) : (
             <div className="list-divider">
-              {receivedMentorships.map((mentorship) => (
+              {pagedReceivedMentorships.items.map((mentorship) => (
                 <MentorshipRow mentorship={mentorship} perspective="mentor" key={mentorship.id}>
                   {mentorship.status === "REQUESTED" ? (
                     <div className="mentorship-actions">
                       <Button
                         className="btn--primary btn--small"
                         disabled={actionLoading}
-                        onClick={() => handleStatus(mentorship.id, "APPROVED")}
+                        onClick={() => handleConfirmedStatus(mentorship, "APPROVED")}
                       >
                         Aprovar
                       </Button>
                       <Button
                         className="btn--small"
                         disabled={actionLoading}
-                        onClick={() => handleStatus(mentorship.id, "CANCELLED")}
+                        onClick={() => handleConfirmedStatus(mentorship, "CANCELLED")}
                       >
                         Recusar
                       </Button>
@@ -302,12 +360,28 @@ export default function Mentors() {
                   ) : (
                     <div className="mentorship-actions">
                       {mentorship.status === "APPROVED" && (
-                        <Button
-                          className="btn--primary btn--small"
-                          onClick={() => setChatMentorship(mentorship)}
-                        >
-                          Abrir conversa
-                        </Button>
+                        <>
+                          <Button
+                            className="btn--primary btn--small"
+                            onClick={() => setChatMentorship(mentorship)}
+                          >
+                            Combinar / reagendar
+                          </Button>
+                          <Button
+                            className="btn--small"
+                            disabled={actionLoading}
+                            onClick={() => handleConfirmedStatus(mentorship, "COMPLETED")}
+                          >
+                            Concluir mentoria
+                          </Button>
+                          <Button
+                            className="btn--small"
+                            disabled={actionLoading}
+                            onClick={() => handleConfirmedStatus(mentorship, "CANCELLED")}
+                          >
+                            Cancelar
+                          </Button>
+                        </>
                       )}
                       {mentorship.status !== "APPROVED" && (
                         <p className="mini-meta">{mentorship.statusInfo.description}</p>
@@ -319,12 +393,21 @@ export default function Mentors() {
             </div>
           )}
         </section>
+        {!mentorshipsLoading && receivedMentorships.length > mentorItemsPerPage && (
+          <Pagination
+            currentPage={pagedReceivedMentorships.currentPage}
+            totalItems={receivedMentorships.length}
+            itemsPerPage={mentorItemsPerPage}
+            itemLabel="solicitações"
+            onPageChange={setReceivedPage}
+          />
+        )}
 
         {chatMentorship && (
           <MentorshipChatModal
             mentorship={chatMentorship}
             currentUserId={user.id}
-            onClose={() => setChatMentorship(null)}
+            onClose={closeChat}
           />
         )}
       </Layout>
@@ -341,6 +424,7 @@ export default function Mentors() {
       {successMessage && <p role="status">{successMessage}</p>}
       {actionError && <p role="alert">{actionError}</p>}
       {mentorshipsError && <p role="alert">{mentorshipsError}</p>}
+      <MentorshipNotifications pendingRequests={pendingRequests} unreadMessages={unreadMessages} />
 
       <div className="mentorship-columns">
         <section className="mentorship-column" aria-labelledby="available-mentors-title">
@@ -383,6 +467,65 @@ export default function Mentors() {
 
         <div className="mentorship-column">
           <div className="mentorship-column-heading">
+            <h2>Solicitações e mentorias em andamento</h2>
+            <p className="page-subtitle">Acompanhe seus pedidos, conversas e avaliações pendentes.</p>
+          </div>
+          <section className="card mentorship-status-panel mentorship-column-panel">
+            {mentorshipsLoading ? (
+              <p role="status">Carregando suas mentorias…</p>
+            ) : otherMentorships.length === 0 ? (
+              <p className="modal-message">Você não tem solicitações ou mentorias em andamento.</p>
+            ) : (
+              <div className="mentorship-page-list list-divider">
+                {pagedOtherMentorships.items.map((mentorship) => (
+                  <MentorshipRow mentorship={mentorship} key={mentorship.id}>
+                    {mentorship.status === "APPROVED" && (
+                      <>
+                        <Button
+                          className="btn--primary btn--small"
+                          onClick={() => setChatMentorship(mentorship)}
+                        >
+                          Combinar / reagendar
+                        </Button>
+                        <Button
+                          className="btn--small"
+                          disabled={actionLoading}
+                          onClick={() => handleConfirmedStatus(mentorship, "CANCELLED")}
+                        >
+                          Cancelar mentoria
+                        </Button>
+                      </>
+                    )}
+                    {mentorship.status === "REQUESTED" && (
+                      <Button
+                        className="btn--small"
+                        disabled={actionLoading}
+                        onClick={() => handleConfirmedStatus(mentorship, "CANCELLED")}
+                      >
+                        Cancelar
+                      </Button>
+                    )}
+                    {mentorship.canEvaluate && (
+                      <Button className="btn--primary btn--small" onClick={() => openEvaluation(mentorship)}>
+                        Avaliar
+                      </Button>
+                    )}
+                  </MentorshipRow>
+                ))}
+              </div>
+            )}
+          </section>
+          {!mentorshipsLoading && otherMentorships.length > 0 && (
+            <Pagination
+              currentPage={pagedOtherMentorships.currentPage}
+              totalItems={otherMentorships.length}
+              itemsPerPage={itemsPerPage}
+              itemLabel="solicitações"
+              onPageChange={setOtherPage}
+            />
+          )}
+
+          <div className="mentorship-column-heading">
             <h2>Mentorias avaliadas</h2>
             <p className="page-subtitle">Sessões concluídas que você já avaliou.</p>
           </div>
@@ -408,54 +551,6 @@ export default function Mentors() {
               onPageChange={setEvaluatedPage}
             />
           )}
-
-          {!mentorshipsLoading && otherMentorships.length > 0 && (
-            <section className="card mentorship-status-panel mentorship-column-panel">
-              <div className="mentorship-section-header">
-                <div>
-                  <h2>Solicitações e mentorias em andamento</h2>
-                  <p className="page-subtitle">Acompanhe seus pedidos, conversas e avaliações pendentes.</p>
-                </div>
-              </div>
-              <div className="mentorship-page-list list-divider">
-                {pagedOtherMentorships.items.map((mentorship) => (
-                  <MentorshipRow mentorship={mentorship} key={mentorship.id}>
-                    {mentorship.status === "APPROVED" && (
-                      <Button
-                        className="btn--primary btn--small"
-                        onClick={() => setChatMentorship(mentorship)}
-                      >
-                        Abrir conversa
-                      </Button>
-                    )}
-                    {mentorship.status === "REQUESTED" && (
-                      <Button
-                        className="btn--small"
-                        disabled={actionLoading}
-                        onClick={() => handleStatus(mentorship.id, "CANCELLED")}
-                      >
-                        Cancelar
-                      </Button>
-                    )}
-                    {mentorship.canEvaluate && (
-                      <Button className="btn--primary btn--small" onClick={() => openEvaluation(mentorship)}>
-                        Avaliar
-                      </Button>
-                    )}
-                  </MentorshipRow>
-                ))}
-              </div>
-            </section>
-          )}
-          {!mentorshipsLoading && otherMentorships.length > 0 && (
-            <Pagination
-              currentPage={pagedOtherMentorships.currentPage}
-              totalItems={otherMentorships.length}
-              itemsPerPage={itemsPerPage}
-              itemLabel="solicitações"
-              onPageChange={setOtherPage}
-            />
-          )}
         </div>
       </div>
 
@@ -476,7 +571,7 @@ export default function Mentors() {
         <MentorshipChatModal
           mentorship={chatMentorship}
           currentUserId={user.id}
-          onClose={() => setChatMentorship(null)}
+          onClose={closeChat}
         />
       )}
 

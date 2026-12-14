@@ -43,7 +43,7 @@ export default function MentorCard({ mentor, onSchedule }) {
         <span>
           Disponível: <span>{mentor.availability}</span>
         </span>
-        <span>Canal: {mentor.channel}</span>
+        <span>Meio de contato: {mentor.contactMethod}</span>
       </div>
       {mentor.calendlyUrl && (
         <p className="mini-meta">
@@ -64,7 +64,7 @@ export default function MentorCard({ mentor, onSchedule }) {
           </a>
         )}
       </div>
-      <Button className="btn--primary" onClick={() => onSchedule(mentor)}>
+      <Button className="btn--primary mentor-card-cta" onClick={() => onSchedule(mentor)}>
         Agendar Sessão
       </Button>
     </article>

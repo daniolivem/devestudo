@@ -141,5 +141,21 @@ export function updateMentorProfileService(
         }
     }
 
+    if (
+        mentorProfileData.contactMethod !== undefined &&
+        mentorProfileData.contactMethod !== null &&
+        typeof mentorProfileData.contactMethod !== 'string'
+    ) {
+        throw Object.assign(new Error('Meio de contato inválido'), { statusCode: 400 });
+    }
+
+    if (typeof mentorProfileData.contactMethod === 'string') {
+        const contactMethod = mentorProfileData.contactMethod.trim();
+        if (contactMethod.length > 100) {
+            throw Object.assign(new Error('O meio de contato deve ter no máximo 100 caracteres'), { statusCode: 400 });
+        }
+        mentorProfileData.contactMethod = contactMethod || null;
+    }
+
     return updateMentorProfile(mentorId, mentorProfileData);
 }
