@@ -175,10 +175,62 @@ button.star {
   padding: 20px;
 }
 
-.mentorship-list-scroll {
-  max-height: 360px;
-  overflow-y: auto;
-  padding-right: 6px;
+.mentorship-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.mentorship-column {
+  display: grid;
+  align-content: start;
+  gap: 24px;
+  min-width: 0;
+}
+
+.mentorship-column-heading {
+  display: grid;
+  gap: 6px;
+}
+
+.mentorship-column-heading h2 {
+  font-size: 20px;
+}
+
+.mentorship-technology-filter {
+  grid-template-columns: minmax(0, 1fr);
+  margin-bottom: 0;
+  padding: 16px;
+}
+
+.mentorship-mentor-list {
+  display: grid;
+  gap: 20px;
+}
+
+.mentorship-column-panel {
+  margin-bottom: 0;
+}
+
+.mentorship-column .pagination {
+  margin-top: 0;
+}
+
+.mentorship-page-list .mentorship-row {
+  padding: 24px 0;
+}
+
+.mentorship-page-list .mentorship-row:first-child {
+  padding-top: 8px;
+}
+
+.mentorship-empty-state {
+  padding: 18px;
+}
+
+.mentorship-page-list {
+  display: grid;
 }
 
 .mentorship-section-header {
@@ -430,6 +482,10 @@ button.star {
 }
 
 @media (max-width: 900px) {
+  .mentorship-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .mentorship-status-panel,
   .admin-mentors-panel {
     padding: 16px;

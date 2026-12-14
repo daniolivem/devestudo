@@ -5,12 +5,20 @@ import {
     approveGroupMember,
     createGroup,
     deleteGroup,
+    getGroupDetails,
     getGroups,
     joinGroup,
     leaveGroup,
     removeGroupMember,
     updateGroup,
 } from '../controllers/group.controller.js';
+import {
+    createGroupPost,
+    createGroupPostReply,
+    deleteGroupPost,
+    deleteGroupPostReply,
+    getGroupPosts,
+} from '../controllers/group-post.controller.js';
 
 const router = Router();
 
@@ -148,7 +156,69 @@ router.delete('/remove', authorizeRoles('MENTOR', 'ADMIN'), removeGroupMember);
 
 /**
  * @swagger
+ * /api/groups/{id}/posts:
+ *   get:
+ *     summary: Lista avisos e discussões de um grupo
+ *     tags: [Grupos]
+ *     security: [{ bearerAuth: [] }]
+ *     responses:
+ *       200: { description: Publicações e respostas do grupo }
+ *       403: { description: Somente membros aprovados podem acessar }
+ *   post:
+ *     summary: Cria um aviso ou uma discussão em um grupo
+ *     tags: [Grupos]
+ *     security: [{ bearerAuth: [] }]
+ *     responses:
+ *       201: { description: Publicação criada }
+ *       403: { description: Acesso não autorizado }
+ * /api/groups/{id}/posts/{postId}/replies:
+ *   post:
+ *     summary: Responde a uma publicação do grupo
+ *     tags: [Grupos]
+ *     security: [{ bearerAuth: [] }]
+ *     responses:
+ *       201: { description: Resposta criada }
+ *       403: { description: Acesso não autorizado }
+ * /api/groups/{id}/posts/{postId}:
+ *   delete:
+ *     summary: Exclui uma publicação própria ou modera uma publicação do grupo
+ *     tags: [Grupos]
+ *     security: [{ bearerAuth: [] }]
+ *     responses:
+ *       200: { description: Publicação removida }
+ *       403: { description: Acesso não autorizado }
+ * /api/groups/{id}/posts/{postId}/replies/{replyId}:
+ *   delete:
+ *     summary: Exclui uma resposta própria ou modera uma resposta do grupo
+ *     tags: [Grupos]
+ *     security: [{ bearerAuth: [] }]
+ *     responses:
+ *       200: { description: Resposta removida }
+ *       403: { description: Acesso não autorizado }
+ */
+router.get('/:id/posts', getGroupPosts);
+router.post('/:id/posts', createGroupPost);
+router.post('/:id/posts/:postId/replies', createGroupPostReply);
+router.delete('/:id/posts/:postId', deleteGroupPost);
+router.delete('/:id/posts/:postId/replies/:replyId', deleteGroupPostReply);
+
+router.get('/:id', getGroupDetails);
+
+/**
+ * @swagger
  * /api/groups/{id}:
+ *   get:
+ *     summary: Consulta os detalhes de um grupo de estudo
+ *     tags: [Grupos]
+ *     security: [{ bearerAuth: [] }]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: string, format: uuid }
+ *     responses:
+ *       200: { description: Detalhes do grupo }
+ *       404: { description: Grupo não encontrado }
  *   put:
  *     summary: Atualiza um grupo do mentor autenticado (ou qualquer grupo para ADMIN)
  *     tags: [Grupos]

@@ -20,6 +20,7 @@ describe('normalizeGroup', () => {
 
     expect(group.title).toBe('Estudos React');
     expect(group.membersCount).toBe(1);
+    expect(group.pendingRequests).toHaveLength(1);
     expect(group.tags).toEqual(['React', 'Iniciante']);
     expect(group.time).toBe('Seg-Sex noite');
   });

@@ -11,9 +11,10 @@ const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 const password = 'Senha1234';
 const studentEmail = `student.e2e.${suffix}@example.com`;
 const mentorEmail = `mentor.e2e.${suffix}@example.com`;
+const otherMentorEmail = `other.mentor.e2e.${suffix}@example.com`;
 const adminEmail = `admin.e2e.${suffix}@example.com`;
 const extraUserEmail = `extra.e2e.${suffix}@example.com`;
-const createdEmails = [studentEmail, mentorEmail, adminEmail, extraUserEmail];
+const createdEmails = [studentEmail, mentorEmail, otherMentorEmail, adminEmail, extraUserEmail];
 const createdCategoryIds = [];
 
 async function registerAndLogin(email, name, role = 'STUDENT') {
@@ -67,6 +68,8 @@ test('Sprint 4 integration: auth, groups, mentorship, categories and Prisma', { 
 
         const student = await registerAndLogin(studentEmail, 'Aluno E2E', 'STUDENT');
         const mentor = await registerAndLogin(mentorEmail, 'Mentor E2E', 'MENTOR');
+        const otherMentor = await registerAndLogin(otherMentorEmail, 'Outro Mentor E2E', 'MENTOR');
+        const admin = await createAdminAndLogin();
 
         const studentDb = await prisma.user.findUnique({ where: { email: studentEmail } });
         const mentorDb = await prisma.user.findUnique({ where: { email: mentorEmail } });
@@ -168,6 +171,33 @@ test('Sprint 4 integration: auth, groups, mentorship, categories and Prisma', { 
         assert.equal(groupDb.creatorId, mentor.user.id);
         assert.equal(groupDb.availability, 'Seg-Sex noite');
 
+        const studentDeletesGroup = await request(app)
+            .delete(`/api/groups/${groupId}`)
+            .set('Authorization', `Bearer ${student.token}`);
+        assert.equal(studentDeletesGroup.status, 403);
+
+        const otherMentorDeletesGroup = await request(app)
+            .delete(`/api/groups/${groupId}`)
+            .set('Authorization', `Bearer ${otherMentor.token}`);
+        assert.equal(otherMentorDeletesGroup.status, 403);
+
+        const adminTestGroup = await request(app)
+            .post('/api/groups')
+            .set('Authorization', `Bearer ${mentor.token}`)
+            .send({ name: `Grupo para admin E2E ${suffix}` });
+        assert.equal(adminTestGroup.status, 201, JSON.stringify(adminTestGroup.body));
+
+        const adminDeletesAnyGroup = await request(app)
+            .delete(`/api/groups/${adminTestGroup.body.group.id}`)
+            .set('Authorization', `Bearer ${admin.token}`);
+        assert.equal(adminDeletesAnyGroup.status, 200, JSON.stringify(adminDeletesAnyGroup.body));
+
+        const groupDetails = await request(app)
+            .get(`/api/groups/${groupId}`)
+            .set('Authorization', `Bearer ${mentor.token}`);
+        assert.equal(groupDetails.status, 200, JSON.stringify(groupDetails.body));
+        assert.equal(groupDetails.body.group.description, 'Grupo criado pelo teste de integração');
+
         const join = await request(app)
             .post('/api/groups/participar')
             .set('Authorization', `Bearer ${student.token}`)
@@ -186,6 +216,57 @@ test('Sprint 4 integration: auth, groups, mentorship, categories and Prisma', { 
         });
         assert.equal(membershipPending.status, 'PENDING');
 
+        const studentRemovesAnotherMember = await request(app)
+            .post('/api/groups/remove')
+            .set('Authorization', `Bearer ${student.token}`)
+            .send({ groupId, memberId: membershipPending.id });
+        assert.equal(studentRemovesAnotherMember.status, 403);
+
+        const otherMentorRemovesMember = await request(app)
+            .post('/api/groups/remove')
+            .set('Authorization', `Bearer ${otherMentor.token}`)
+            .send({ groupId, memberId: membershipPending.id });
+        assert.equal(otherMentorRemovesMember.status, 403);
+
+        const ownerDetailsWithRequest = await request(app)
+            .get(`/api/groups/${groupId}`)
+            .set('Authorization', `Bearer ${mentor.token}`);
+        assert.equal(ownerDetailsWithRequest.status, 200);
+        assert.equal(ownerDetailsWithRequest.body.group.members[0].status, 'PENDING');
+
+        const studentDetailsWithRequest = await request(app)
+            .get(`/api/groups/${groupId}`)
+            .set('Authorization', `Bearer ${student.token}`);
+        assert.equal(studentDetailsWithRequest.status, 200);
+        assert.equal(studentDetailsWithRequest.body.group.members.length, 1);
+        assert.equal(studentDetailsWithRequest.body.group.members[0].status, 'PENDING');
+
+        const pendingMemberPosts = await request(app)
+            .get(`/api/groups/${groupId}/posts`)
+            .set('Authorization', `Bearer ${student.token}`);
+        assert.equal(pendingMemberPosts.status, 403);
+
+        const mentorAnnouncement = await request(app)
+            .post(`/api/groups/${groupId}/posts`)
+            .set('Authorization', `Bearer ${mentor.token}`)
+            .send({
+                type: 'ANNOUNCEMENT',
+                title: 'Plano da semana',
+                content: 'Vamos estudar fundamentos de JavaScript.',
+            });
+        assert.equal(mentorAnnouncement.status, 201, JSON.stringify(mentorAnnouncement.body));
+        assert.equal(mentorAnnouncement.body.post.type, 'ANNOUNCEMENT');
+
+        const pendingMemberPost = await request(app)
+            .post(`/api/groups/${groupId}/posts`)
+            .set('Authorization', `Bearer ${student.token}`)
+            .send({
+                type: 'DISCUSSION',
+                title: 'Dúvida de JavaScript',
+                content: 'Como funciona o escopo léxico?',
+            });
+        assert.equal(pendingMemberPost.status, 403);
+
         const studentApproves = await request(app)
             .patch('/api/groups/aprovar')
             .set('Authorization', `Bearer ${student.token}`)
@@ -198,6 +279,68 @@ test('Sprint 4 integration: auth, groups, mentorship, categories and Prisma', { 
             .send({ groupId, memberId: membershipPending.id, status: 'APPROVED' });
         assert.equal(approve.status, 200, JSON.stringify(approve.body));
         assert.equal(approve.body.membership.status, 'APPROVED');
+
+        const studentAnnouncement = await request(app)
+            .post(`/api/groups/${groupId}/posts`)
+            .set('Authorization', `Bearer ${student.token}`)
+            .send({
+                type: 'ANNOUNCEMENT',
+                title: 'Aviso indevido',
+                content: 'Alunos não podem publicar avisos.',
+            });
+        assert.equal(studentAnnouncement.status, 403);
+
+        const studentDiscussion = await request(app)
+            .post(`/api/groups/${groupId}/posts`)
+            .set('Authorization', `Bearer ${student.token}`)
+            .send({
+                type: 'DISCUSSION',
+                title: 'Dúvida de JavaScript',
+                content: 'Como funciona o escopo léxico?',
+            });
+        assert.equal(studentDiscussion.status, 201, JSON.stringify(studentDiscussion.body));
+
+        const studentReply = await request(app)
+            .post(`/api/groups/${groupId}/posts/${studentDiscussion.body.post.id}/replies`)
+            .set('Authorization', `Bearer ${student.token}`)
+            .send({ content: 'O escopo é definido pela posição da função no código.' });
+        assert.equal(studentReply.status, 201, JSON.stringify(studentReply.body));
+
+        const studentPosts = await request(app)
+            .get(`/api/groups/${groupId}/posts`)
+            .set('Authorization', `Bearer ${student.token}`);
+        assert.equal(studentPosts.status, 200, JSON.stringify(studentPosts.body));
+        assert.equal(studentPosts.body.posts.length, 2);
+        assert.equal(
+            studentPosts.body.posts.find((post) => post.id === studentDiscussion.body.post.id).replies.length,
+            1
+        );
+
+        const studentDeletesMentorAnnouncement = await request(app)
+            .delete(`/api/groups/${groupId}/posts/${mentorAnnouncement.body.post.id}`)
+            .set('Authorization', `Bearer ${student.token}`);
+        assert.equal(studentDeletesMentorAnnouncement.status, 403);
+
+        const mentorReply = await request(app)
+            .post(`/api/groups/${groupId}/posts/${studentDiscussion.body.post.id}/replies`)
+            .set('Authorization', `Bearer ${mentor.token}`)
+            .send({ content: 'Outra observação para o grupo.' });
+        assert.equal(mentorReply.status, 201, JSON.stringify(mentorReply.body));
+
+        const studentDeletesMentorReply = await request(app)
+            .delete(`/api/groups/${groupId}/posts/${studentDiscussion.body.post.id}/replies/${mentorReply.body.reply.id}`)
+            .set('Authorization', `Bearer ${student.token}`);
+        assert.equal(studentDeletesMentorReply.status, 403);
+
+        const studentDeletesOwnReply = await request(app)
+            .delete(`/api/groups/${groupId}/posts/${studentDiscussion.body.post.id}/replies/${studentReply.body.reply.id}`)
+            .set('Authorization', `Bearer ${student.token}`);
+        assert.equal(studentDeletesOwnReply.status, 200);
+
+        const studentDeletesOwnPost = await request(app)
+            .delete(`/api/groups/${groupId}/posts/${studentDiscussion.body.post.id}`)
+            .set('Authorization', `Bearer ${student.token}`);
+        assert.equal(studentDeletesOwnPost.status, 200);
 
         const membershipApproved = await prisma.groupMember.findUnique({
             where: { userId_groupId: { userId: student.user.id, groupId } },
@@ -217,6 +360,11 @@ test('Sprint 4 integration: auth, groups, mentorship, categories and Prisma', { 
             .set('Authorization', `Bearer ${student.token}`)
             .send({ groupId });
         assert.equal(leave.status, 200, JSON.stringify(leave.body));
+
+        const formerMemberPosts = await request(app)
+            .get(`/api/groups/${groupId}/posts`)
+            .set('Authorization', `Bearer ${student.token}`);
+        assert.equal(formerMemberPosts.status, 403);
 
         const membershipAfterLeave = await prisma.groupMember.findUnique({
             where: { userId_groupId: { userId: student.user.id, groupId } },
@@ -263,6 +411,8 @@ test('Sprint 4 integration: auth, groups, mentorship, categories and Prisma', { 
 
         const deletedGroup = await prisma.group.findUnique({ where: { id: groupId } });
         assert.equal(deletedGroup, null);
+        assert.equal(await prisma.groupPost.count({ where: { groupId } }), 0);
+        assert.equal(await prisma.groupPostReply.count({ where: { post: { groupId } } }), 0);
 
         // ------------------------------------------------------------
         // Mentoria: solicitação real, aprovação e avaliação via /mentorias/avaliar
@@ -377,8 +527,6 @@ test('Sprint 4 integration: auth, groups, mentorship, categories and Prisma', { 
         // ------------------------------------------------------------
         // Categorias: CRUD com JWT de admin e vínculo com thread
         // ------------------------------------------------------------
-        const admin = await createAdminAndLogin();
-
         const categoryName = `E2E Tech ${suffix}`;
         const createCategory = await request(app)
             .post('/api/categories')

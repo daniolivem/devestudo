@@ -44,7 +44,24 @@ export default function Sidebar() {
           </NavLink>
         ))}
       </nav>
-      <button type="button" className="logout-link" onClick={logout}>Sair</button>
+      <button type="button" className="logout-link" onClick={logout}>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          width="18"
+          height="18"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M10 17l5-5-5-5" />
+          <path d="M15 12H3" />
+          <path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7" />
+        </svg>
+        <span>Sair</span>
+      </button>
     </aside>
   );
 }

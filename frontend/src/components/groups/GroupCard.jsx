@@ -1,6 +1,6 @@
 import Button from "../ui/Button";
 
-export default function GroupCard({ group, isMentor, isAdmin = false, currentUserId, onEdit, onDelete, onRequest, onLeave, busy = false }) {
+export default function GroupCard({ group, isMentor, isAdmin = false, currentUserId, onOpen, onEdit, onDelete, onRequest, onLeave, busy = false }) {
   const isOwner = group.creatorId === currentUserId;
   const canManage = isAdmin || (isMentor && isOwner);
   const isMember = group.members.some(
@@ -20,40 +20,51 @@ export default function GroupCard({ group, isMentor, isAdmin = false, currentUse
         {group.time}
       </p>
       {group.description && <p className="group-description">{group.description}</p>}
-      {group.tags.length > 0 && (
-        <div className="chip-list">
-          {group.tags.map((tag) => (
-            <span className="chip" key={tag}>
-              {tag}
-            </span>
-          ))}
+      <div className="group-card-footer">
+        <div className="group-card-resources">
+          {group.tags.length > 0 && (
+            <div className="chip-list">
+              {group.tags.map((tag) => (
+                <span className="chip" key={tag}>
+                  {tag}
+                </span>
+              ))}
+            </div>
+          )}
+          {group.materialsUrl && (
+            <a className="text-link group-materials-link" href={group.materialsUrl} target="_blank" rel="noreferrer">
+              Materiais do grupo
+            </a>
+          )}
         </div>
-      )}
-      {group.materialsUrl && (
-        <p className="mini-meta">
-          <a href={group.materialsUrl} target="_blank" rel="noreferrer">
-            Materiais do grupo
-          </a>
-        </p>
-      )}
-      {canManage ? (
         <div className="group-actions">
-          <Button onClick={() => onEdit(group)} disabled={busy}>
-            Editar
+          <Button className="btn--small" onClick={() => onOpen(group)} disabled={busy}>
+            {canManage ? "Gerenciar" : "Abrir grupo"}
           </Button>
-          <Button onClick={() => onDelete(group)} disabled={busy}>
-            Excluir
-          </Button>
+          {canManage ? (
+            <>
+              <Button className="btn--small" onClick={() => onEdit(group)} disabled={busy}>
+                Editar
+              </Button>
+              <Button className="btn--small" onClick={() => onDelete(group)} disabled={busy}>
+                Excluir
+              </Button>
+            </>
+          ) : isMember ? (
+            <Button className="btn--small" onClick={() => onLeave(group)} disabled={busy}>
+              {busy ? "Processando..." : "Sair do grupo"}
+            </Button>
+          ) : (
+            <Button
+              className="btn--small"
+              onClick={() => onRequest(group)}
+              disabled={busy || group.status === "CLOSED"}
+            >
+              {busy ? "Processando..." : "Solicitar entrada"}
+            </Button>
+          )}
         </div>
-      ) : isMember ? (
-        <Button className="full-button" onClick={() => onLeave(group)} disabled={busy}>
-          {busy ? "Processando..." : "Sair do grupo"}
-        </Button>
-      ) : (
-        <Button className="full-button" onClick={() => onRequest(group)} disabled={busy || group.status === "CLOSED"}>
-          {busy ? "Processando..." : "Solicitar Entrada"}
-        </Button>
-      )}
+      </div>
     </article>
   );
 }

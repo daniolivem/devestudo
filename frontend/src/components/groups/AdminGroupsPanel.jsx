@@ -1,6 +1,6 @@
 import Button from "../ui/Button";
 
-export default function AdminGroupsPanel({ groups, onEdit, onDelete, busy = false }) {
+export default function AdminGroupsPanel({ groups, onOpen, onDelete, busy = false }) {
   return (
     <section className="card admin-groups-panel">
       <div className="admin-groups-head">
@@ -30,8 +30,8 @@ export default function AdminGroupsPanel({ groups, onEdit, onDelete, busy = fals
               <strong>{group.membersCount}</strong>
               <span className="group-meta">{group.time}</span>
               <div className="admin-group-actions">
-                <Button className="btn--small" onClick={() => onEdit(group)} disabled={busy}>
-                  Editar
+                <Button className="btn--small" onClick={() => onOpen(group)} disabled={busy}>
+                  Gerenciar
                 </Button>
                 <Button className="btn--small" onClick={() => onDelete(group)} disabled={busy}>
                   Excluir

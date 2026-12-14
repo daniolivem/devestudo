@@ -6,6 +6,7 @@ import Dashboard from "../pages/dashboard/Dashboard";
 import Forum from "../pages/forum/Forum";
 import Topic from "../pages/forum/Topic";
 import Groups from "../pages/groups/Groups";
+import StudyGroupRoom from "../pages/groups/StudyGroupRoom";
 import Mentors from "../pages/mentors/Mentors";
 import ForgotPassword from "../pages/auth/ForgotPassword";
 import Register from "../pages/auth/Register";
@@ -24,6 +25,7 @@ export default function AppRoutes() {
         <Route path="/forum" element={<Forum />} />
         <Route path="/forum/:topicId" element={<Topic />} />
         <Route path="/groups" element={<Groups />} />
+        <Route path="/groups/:groupId/study" element={<StudyGroupRoom />} />
         <Route path="/mentors" element={<Mentors />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/users/:username" element={<PublicProfile />} />

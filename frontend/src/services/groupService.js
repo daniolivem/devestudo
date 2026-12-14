@@ -10,9 +10,8 @@ export const GROUP_AVAILABILITIES = [
 ];
 
 export function normalizeGroup(group = {}) {
-  const approvedMembers = Array.isArray(group.members)
-    ? group.members.filter((member) => member.status === 'APPROVED')
-    : [];
+  const memberships = Array.isArray(group.members) ? group.members : [];
+  const approvedMembers = memberships.filter((member) => member.status === 'APPROVED');
 
   return {
     id: group.id,
@@ -26,6 +25,7 @@ export function normalizeGroup(group = {}) {
     creatorId: group.creatorId || group.creator?.id || '',
     creator: group.creator || null,
     members: approvedMembers,
+    pendingRequests: memberships.filter((member) => member.status === 'PENDING'),
     membersCount: approvedMembers.length,
     tags: [group.technology, group.level].filter(Boolean),
     time: group.availability || 'A definir',
@@ -42,6 +42,16 @@ export const listGroups = async (params = {}) => {
   return data;
 };
 
+export const getGroupDetails = async (id) => (await api.get(`/groups/${id}`)).data;
+export const listGroupPosts = async (id) => (await api.get(`/groups/${id}/posts`)).data;
+export const createGroupPost = async (id, payload) =>
+  (await api.post(`/groups/${id}/posts`, payload)).data;
+export const createGroupPostReply = async (id, postId, payload) =>
+  (await api.post(`/groups/${id}/posts/${postId}/replies`, payload)).data;
+export const deleteGroupPost = async (id, postId) =>
+  (await api.delete(`/groups/${id}/posts/${postId}`)).data;
+export const deleteGroupPostReply = async (id, postId, replyId) =>
+  (await api.delete(`/groups/${id}/posts/${postId}/replies/${replyId}`)).data;
 export const createGroup = async (payload) => (await api.post('/groups', payload)).data;
 export const updateGroup = async (id, payload) => (await api.put(`/groups/${id}`, payload)).data;
 export const deleteGroup = async (id) => (await api.delete(`/groups/${id}`)).data;

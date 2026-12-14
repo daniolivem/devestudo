@@ -3,6 +3,7 @@ import { Link, Navigate } from "react-router-dom";
 import Layout from "../../components/layout/Layout";
 import Button from "../../components/ui/Button";
 import Avatar from "../../components/ui/Avatar";
+import Pagination from "../../components/ui/Pagination";
 import MentorCard from "../../components/mentorship/MentorCard";
 import MentorshipEvaluationModal from "../../components/mentorship/MentorshipEvaluationModal";
 import MentorshipRequestModal from "../../components/mentorship/MentorshipRequestModal";
@@ -13,6 +14,8 @@ import { useMentors } from "../../hooks/useMentors";
 import { useMentorships } from "../../hooks/useMentorships";
 import { mentorshipStatus, TECHNOLOGIES } from "../../services/mentorshipService";
 
+const itemsPerPage = 4;
+
 function formatDate(value) {
   if (!value) return "Data não informada";
   return new Date(value).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
@@ -21,6 +24,17 @@ function formatDate(value) {
 function StatusBadge({ status }) {
   const info = mentorshipStatus[status] || mentorshipStatus.REQUESTED;
   return <span className="status-badge">{info.label}</span>;
+}
+
+function paginateItems(items, page) {
+  const totalPages = Math.max(1, Math.ceil(items.length / itemsPerPage));
+  const currentPage = Math.min(page, totalPages);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+
+  return {
+    currentPage,
+    items: items.slice(startIndex, startIndex + itemsPerPage),
+  };
 }
 
 function MentorshipRow({ mentorship, perspective = "student", children }) {
@@ -73,9 +87,9 @@ function MentorshipRow({ mentorship, perspective = "student", children }) {
   );
 }
 
-function TechnologyFilter({ value, onChange }) {
+function TechnologyFilter({ value, onChange, className = "" }) {
   return (
-    <section className="card filter-bar" aria-label="Filtro de mentores">
+    <section className={`card filter-bar ${className}`.trim()} aria-label="Filtro de mentores">
       <div className="input-group">
         <label>Tecnologia</label>
         <select value={value} onChange={(e) => onChange(e.target.value)}>
@@ -94,6 +108,9 @@ function TechnologyFilter({ value, onChange }) {
 export default function Mentors() {
   const { user, loading: sessionLoading } = useAuthSession();
   const [technology, setTechnology] = useState("");
+  const [availablePage, setAvailablePage] = useState(1);
+  const [evaluatedPage, setEvaluatedPage] = useState(1);
+  const [otherPage, setOtherPage] = useState(1);
   const { mentors, loading: mentorsLoading, error: mentorsError } = useMentors({ technology });
   const {
     mentorships,
@@ -153,9 +170,11 @@ export default function Mentors() {
   const isAdmin = user.role === "ADMIN";
   const isMentor = user.role === "MENTOR";
   const receivedMentorships = mentorships.filter((mentorship) => mentorship.mentorId === user.id);
-  const evaluableMentorships = mentorships.filter(
-    (mentorship) => mentorship.studentId === user.id && mentorship.canEvaluate && !mentorship.wasEvaluated,
-  );
+  const evaluatedMentorships = mentorships.filter((mentorship) => mentorship.wasEvaluated);
+  const otherMentorships = mentorships.filter((mentorship) => !mentorship.wasEvaluated);
+  const pagedMentors = paginateItems(mentors, availablePage);
+  const pagedEvaluations = paginateItems(evaluatedMentorships, evaluatedPage);
+  const pagedOtherMentorships = paginateItems(otherMentorships, otherPage);
 
   if (isAdmin) {
     return (
@@ -323,91 +342,122 @@ export default function Mentors() {
       {actionError && <p role="alert">{actionError}</p>}
       {mentorshipsError && <p role="alert">{mentorshipsError}</p>}
 
-      <section className="card mentorship-status-panel">
-        <div className="mentorship-section-header">
-          <div>
-            <h2>Minhas mentorias</h2>
-            <p className="page-subtitle">Acompanhe solicitações enviadas e mentorias aprovadas.</p>
+      <div className="mentorship-columns">
+        <section className="mentorship-column" aria-labelledby="available-mentors-title">
+          <div className="mentorship-column-heading">
+            <h2 id="available-mentors-title">Mentorias disponíveis</h2>
+            <p className="page-subtitle">Encontre um mentor para sua próxima sessão.</p>
           </div>
-        </div>
+          <TechnologyFilter
+            value={technology}
+            onChange={(value) => {
+              setTechnology(value);
+              setAvailablePage(1);
+            }}
+            className="mentorship-technology-filter"
+          />
+          {mentorsError && <p role="alert">{mentorsError}</p>}
+          {mentorsLoading ? (
+            <p role="status">Carregando mentores…</p>
+          ) : mentors.length === 0 ? (
+            <section className="card mentorship-empty-state">
+              <p className="modal-message">Nenhum mentor encontrado para a tecnologia selecionada.</p>
+            </section>
+          ) : (
+            <div className="mentorship-mentor-list">
+              {pagedMentors.items.map((mentor) => (
+                <MentorCard key={mentor.id} mentor={mentor} onSchedule={openRequest} />
+              ))}
+            </div>
+          )}
+          {!mentorsLoading && (
+            <Pagination
+              currentPage={pagedMentors.currentPage}
+              totalItems={mentors.length}
+              itemsPerPage={itemsPerPage}
+              itemLabel="mentores"
+              onPageChange={setAvailablePage}
+            />
+          )}
+        </section>
 
-        {mentorshipsLoading ? (
-          <p role="status">Carregando suas mentorias…</p>
-        ) : mentorships.length === 0 ? (
-          <p className="modal-message">Você ainda não solicitou mentorias.</p>
-        ) : (
-          <div className="mentorship-list-scroll list-divider">
-            {mentorships.map((mentorship) => (
-              <MentorshipRow mentorship={mentorship} key={mentorship.id}>
-                {mentorship.status === "APPROVED" && (
-                  <Button
-                    className="btn--primary btn--small"
-                    onClick={() => setChatMentorship(mentorship)}
-                  >
-                    Abrir conversa
-                  </Button>
-                )}
-                {mentorship.status === "REQUESTED" && (
-                  <Button
-                    className="btn--small"
-                    disabled={actionLoading}
-                    onClick={() => handleStatus(mentorship.id, "CANCELLED")}
-                  >
-                    Cancelar
-                  </Button>
-                )}
-                {mentorship.canEvaluate && !mentorship.wasEvaluated && (
-                  <Button className="btn--primary btn--small" onClick={() => openEvaluation(mentorship)}>
-                    Avaliar
-                  </Button>
-                )}
-              </MentorshipRow>
-            ))}
+        <div className="mentorship-column">
+          <div className="mentorship-column-heading">
+            <h2>Mentorias avaliadas</h2>
+            <p className="page-subtitle">Sessões concluídas que você já avaliou.</p>
           </div>
-        )}
-      </section>
-
-      {evaluableMentorships.length > 0 && (
-        <section className="card wide-card">
-          <h2 style={{ fontSize: 20, marginBottom: 10 }}>Avaliações pendentes</h2>
-          <p className="page-subtitle">Registre uma nota para uma mentoria aprovada ou concluída.</p>
-          <div className="list-divider">
-            {evaluableMentorships.map((mentorship) => (
-              <div className="mentorship-row" key={mentorship.id}>
-                <div>
-                  <h3 className="user-name-with-avatar">
-                    <Link className="text-link user-name-with-avatar" to={`/users/${encodeURIComponent(mentorship.mentorUsername)}`}>
-                      <Avatar name={mentorship.mentorName} photo={mentorship.mentorPhoto} size="sm" />
-                      {mentorship.mentorName}
-                    </Link>
-                  </h3>
-                  <p className="mini-meta">Solicitada em {formatDate(mentorship.createdAt)}</p>
-                </div>
-                <Button className="btn--primary btn--small" onClick={() => openEvaluation(mentorship)}>
-                  Avaliar mentoria
-                </Button>
+          <section className="card mentorship-status-panel mentorship-column-panel">
+            {mentorshipsLoading ? (
+              <p role="status">Carregando suas mentorias…</p>
+            ) : evaluatedMentorships.length === 0 ? (
+              <p className="modal-message">Você ainda não avaliou uma mentoria.</p>
+            ) : (
+              <div className="mentorship-page-list list-divider">
+                {pagedEvaluations.items.map((mentorship) => (
+                  <MentorshipRow mentorship={mentorship} key={mentorship.id} />
+                ))}
               </div>
-            ))}
-          </div>
-        </section>
-      )}
+            )}
+          </section>
+          {!mentorshipsLoading && evaluatedMentorships.length > 0 && (
+            <Pagination
+              currentPage={pagedEvaluations.currentPage}
+              totalItems={evaluatedMentorships.length}
+              itemsPerPage={itemsPerPage}
+              itemLabel="avaliações"
+              onPageChange={setEvaluatedPage}
+            />
+          )}
 
-      <TechnologyFilter value={technology} onChange={setTechnology} />
-      {mentorsError && <p role="alert">{mentorsError}</p>}
-
-      {mentorsLoading ? (
-        <p role="status">Carregando mentores…</p>
-      ) : mentors.length === 0 ? (
-        <section className="card">
-          <p className="modal-message">Nenhum mentor encontrado para a tecnologia selecionada.</p>
-        </section>
-      ) : (
-        <div className="grid-2">
-          {mentors.map((mentor) => (
-            <MentorCard key={mentor.id} mentor={mentor} onSchedule={openRequest} />
-          ))}
+          {!mentorshipsLoading && otherMentorships.length > 0 && (
+            <section className="card mentorship-status-panel mentorship-column-panel">
+              <div className="mentorship-section-header">
+                <div>
+                  <h2>Solicitações e mentorias em andamento</h2>
+                  <p className="page-subtitle">Acompanhe seus pedidos, conversas e avaliações pendentes.</p>
+                </div>
+              </div>
+              <div className="mentorship-page-list list-divider">
+                {pagedOtherMentorships.items.map((mentorship) => (
+                  <MentorshipRow mentorship={mentorship} key={mentorship.id}>
+                    {mentorship.status === "APPROVED" && (
+                      <Button
+                        className="btn--primary btn--small"
+                        onClick={() => setChatMentorship(mentorship)}
+                      >
+                        Abrir conversa
+                      </Button>
+                    )}
+                    {mentorship.status === "REQUESTED" && (
+                      <Button
+                        className="btn--small"
+                        disabled={actionLoading}
+                        onClick={() => handleStatus(mentorship.id, "CANCELLED")}
+                      >
+                        Cancelar
+                      </Button>
+                    )}
+                    {mentorship.canEvaluate && (
+                      <Button className="btn--primary btn--small" onClick={() => openEvaluation(mentorship)}>
+                        Avaliar
+                      </Button>
+                    )}
+                  </MentorshipRow>
+                ))}
+              </div>
+            </section>
+          )}
+          {!mentorshipsLoading && otherMentorships.length > 0 && (
+            <Pagination
+              currentPage={pagedOtherMentorships.currentPage}
+              totalItems={otherMentorships.length}
+              itemsPerPage={itemsPerPage}
+              itemLabel="solicitações"
+              onPageChange={setOtherPage}
+            />
+          )}
         </div>
-      )}
+      </div>
 
       {selectedMentor && (
         <MentorshipRequestModal

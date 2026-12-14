@@ -24,7 +24,7 @@ describe('GroupCard', () => {
     const onRequest = vi.fn();
     render(<GroupCard group={group} currentUserId="u1" onRequest={onRequest} />);
 
-    await user.click(screen.getByRole('button', { name: 'Solicitar Entrada' }));
+    await user.click(screen.getByRole('button', { name: 'Solicitar entrada' }));
 
     expect(onRequest).toHaveBeenCalledWith(group);
   });
@@ -46,5 +46,26 @@ describe('GroupCard', () => {
     );
 
     expect(screen.getByRole('button', { name: 'Sair do grupo' })).toBeEnabled();
+  });
+
+  it('abre o gerenciamento do grupo para seu criador mentor', async () => {
+    const user = userEvent.setup();
+    const onOpen = vi.fn();
+    const ownedGroup = { ...group, creatorId: 'u1' };
+
+    render(
+      <GroupCard
+        group={ownedGroup}
+        isMentor
+        currentUserId="u1"
+        onOpen={onOpen}
+        onEdit={() => {}}
+        onDelete={() => {}}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Gerenciar' }));
+
+    expect(onOpen).toHaveBeenCalledWith(ownedGroup);
   });
 });

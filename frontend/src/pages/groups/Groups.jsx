@@ -6,6 +6,7 @@ import Pagination from "../../components/ui/Pagination";
 import AdminGroupsPanel from "../../components/groups/AdminGroupsPanel";
 import GroupCard from "../../components/groups/GroupCard";
 import GroupFormModal from "../../components/groups/GroupFormModal";
+import GroupManagementModal from "../../components/groups/GroupManagementModal";
 import GroupRequestModal from "../../components/groups/GroupRequestModal";
 import { useGroups } from "../../hooks/useGroups";
 import { useAuthSession } from "../../hooks/useAuthSession";
@@ -57,6 +58,7 @@ export default function Groups() {
   const isMentor = user?.role === "MENTOR";
   const [requestedGroup, setRequestedGroup] = useState(null);
   const [editingGroup, setEditingGroup] = useState(null);
+  const [managingGroup, setManagingGroup] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [filters, setFilters] = useState({ technology: "", level: "", availability: "" });
   const {
@@ -129,6 +131,7 @@ export default function Groups() {
   }
 
   function handleEdit(group) {
+    setManagingGroup(null);
     setEditingGroup(group);
   }
 
@@ -141,13 +144,13 @@ export default function Groups() {
         <div className="groups-user-header">
           <div>
             <h1 className="page-title">
-              {isAdmin ? "Gestão de Grupos" : isMentor ? "Meus Grupos e Comunidades" : "Busca e Gestão de Grupos"}
+              {isAdmin ? "Gestão de Grupos de Estudo" : isMentor ? "Meus Grupos de Estudo" : "Grupos de Estudo"}
             </h1>
             <p className="page-subtitle">
               {isAdmin
-                ? "Gerencie grupos, dados de exibição e disponibilidade para os alunos."
+                ? "Gerencie grupos de estudo, participantes e disponibilidade."
                 : isMentor
-                  ? "Crie grupos, gerencie os seus e solicite entrada em outros grupos."
+                  ? "Crie grupos de estudo, gerencie participantes e encontre outros grupos."
                   : "Encontre grupos de estudo e solicite sua participação."}
             </p>
           </div>
@@ -175,7 +178,7 @@ export default function Groups() {
         <>
           <AdminGroupsPanel
             groups={visibleAdminGroups}
-            onEdit={handleEdit}
+            onOpen={setManagingGroup}
             onDelete={handleDeleteGroup}
             busy={actionLoading}
           />
@@ -196,6 +199,7 @@ export default function Groups() {
               isMentor={isMentor}
               isAdmin={isAdmin}
               currentUserId={user.id}
+              onOpen={setManagingGroup}
               onEdit={handleEdit}
               onDelete={handleDeleteGroup}
               onRequest={handleRequestGroup}
@@ -219,6 +223,17 @@ export default function Groups() {
           onSubmit={handleSaveGroup}
           error={actionError}
           loading={actionLoading}
+        />
+      )}
+
+      {managingGroup && (
+        <GroupManagementModal
+          group={managingGroup}
+          currentUserId={user.id}
+          isAdmin={isAdmin}
+          isMentor={isMentor}
+          onClose={() => setManagingGroup(null)}
+          onEdit={handleEdit}
         />
       )}
 

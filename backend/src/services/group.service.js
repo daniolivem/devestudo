@@ -23,7 +23,7 @@ const fail = (message, statusCode) => Object.assign(new Error(message), { status
 
 function assertGroupManager(group, userId, role) {
     if (role === 'ADMIN') return;
-    if (group.creatorId !== userId) {
+    if (role !== 'MENTOR' || group.creatorId !== userId) {
         throw fail('Apenas o mentor do grupo pode gerenciar esta ação', 403);
     }
 }
@@ -132,6 +132,26 @@ export function listGroupsService({ technology, level, availability } = {}) {
         level: sanitizedLevel,
         availability: sanitizedAvailability,
     });
+}
+
+export async function getGroupDetailsService(userId, role, groupId) {
+    const group = await findGroupById(groupId);
+
+    if (!group) {
+        throw fail('Grupo não encontrado', 404);
+    }
+
+    const isGroupManager = role === 'ADMIN'
+        || (role === 'MENTOR' && group.creatorId === userId);
+
+    if (!isGroupManager) {
+        group.members = group.members.filter(
+            (member) => member.status === 'APPROVED'
+                || (member.userId === userId && member.status === 'PENDING')
+        );
+    }
+
+    return group;
 }
 
 export async function createGroupService(userId, payload) {

@@ -1,6 +1,7 @@
 import {
     createGroupService,
     deleteGroupService,
+    getGroupDetailsService,
     joinGroupService,
     leaveGroupService,
     listGroupsService,
@@ -15,6 +16,20 @@ export async function getGroups(req, res, next) {
         const groups = await listGroupsService({ technology, level, availability });
 
         return res.status(200).json(groups);
+    } catch (error) {
+        return next(error);
+    }
+}
+
+export async function getGroupDetails(req, res, next) {
+    try {
+        const group = await getGroupDetailsService(
+            req.user.id,
+            req.user.role,
+            req.params.id
+        );
+
+        return res.status(200).json({ group });
     } catch (error) {
         return next(error);
     }

@@ -30,6 +30,8 @@ export function findGroups({ technology, level, availability, status = 'ACTIVE' 
                 select: {
                     id: true,
                     name: true,
+                    username: true,
+                    photo: true,
                     role: true,
                 },
             },
@@ -45,7 +47,8 @@ export function findGroups({ technology, level, availability, status = 'ACTIVE' 
                         select: {
                             id: true,
                             name: true,
-                            email: true,
+                            username: true,
+                            photo: true,
                         },
                     },
                 },
@@ -67,6 +70,8 @@ export function findGroupById(groupId) {
                 select: {
                     id: true,
                     name: true,
+                    username: true,
+                    photo: true,
                     role: true,
                 },
             },
@@ -76,7 +81,8 @@ export function findGroupById(groupId) {
                         select: {
                             id: true,
                             name: true,
-                            email: true,
+                            username: true,
+                            photo: true,
                         },
                     },
                 },

@@ -29,6 +29,11 @@ enum MemberStatus {
   REJECTED
 }
 
+enum GroupPostType {
+  ANNOUNCEMENT
+  DISCUSSION
+}
+
 enum MentorshipStatus {
   REQUESTED
   APPROVED
@@ -66,6 +71,8 @@ model User {
   // RELATIONS
   threads Thread[]
   replies Reply[]
+  groupPosts GroupPost[]
+  groupPostReplies GroupPostReply[]
   threadVotes ThreadVote[]
   replyVotes ReplyVote[]
 
@@ -167,6 +174,7 @@ model Group {
   creator   User   @relation("GroupMentor", fields: [creatorId], references: [id], onDelete: Cascade)
 
   members GroupMember[]
+  posts   GroupPost[]
 }
 
 model GroupMember {
@@ -182,6 +190,39 @@ model GroupMember {
   group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
 
   @@unique([userId, groupId])
+}
+
+model GroupPost {
+  id        String        @id @default(uuid())
+  title     String        @db.VarChar(100)
+  content   String
+  type      GroupPostType @default(DISCUSSION)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  groupId  String
+  authorId String
+
+  group   Group             @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  author  User              @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  replies GroupPostReply[]
+
+  @@index([groupId, createdAt])
+}
+
+model GroupPostReply {
+  id        String   @id @default(uuid())
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  postId   String
+  authorId String
+
+  post   GroupPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([postId, createdAt])
 }
 
 //
