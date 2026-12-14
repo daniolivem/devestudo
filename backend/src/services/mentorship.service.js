@@ -5,6 +5,11 @@ import {
     findMentorshipsForUser,
     updateMentorshipStatus,
 } from '../repositories/mentorship.repository.js';
+import {
+    createMentorshipMessage,
+    findMessagesByMentorship,
+    completeMentorshipWithEvaluation,
+} from '../repositories/mentorship-message.repository.js';
 import { findUserById } from '../repositories/group.repository.js';
 import { validateMentorshipRating, validateMentorshipRequest } from './feature-checks.service.js';
 
@@ -106,10 +111,9 @@ export async function evaluateMentorshipService(userId, mentorshipId, payload = 
     const { rating, comment } = payload;
     validateMentorshipRating({ rating, comment });
 
-    return updateMentorshipStatus(mentorshipId, {
+    return completeMentorshipWithEvaluation(mentorshipId, {
         rating,
-        comment: comment ? comment.trim() : null,
-        status: 'COMPLETED',
+        comment,
     });
 }
 

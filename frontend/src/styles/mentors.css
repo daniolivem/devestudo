@@ -233,6 +233,120 @@ button.star {
   min-width: 116px;
 }
 
+.modal-card--chat {
+  width: min(680px, calc(100vw - 32px));
+  height: min(620px, calc(100vh - 48px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 20px;
+}
+
+.chat-header {
+  flex: 0 0 auto;
+  margin-bottom: 12px;
+}
+
+.chat-messages {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.chat-message {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 78%;
+  align-self: flex-start;
+}
+
+.chat-message--own {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.chat-bubble {
+  min-width: 120px;
+  max-width: 100%;
+  padding: 10px 12px;
+  border-radius: 14px 14px 14px 4px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+.chat-message--own .chat-bubble {
+  border-radius: 14px 14px 4px 14px;
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.chat-bubble-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.chat-bubble-head strong {
+  font-size: 13px;
+}
+
+.chat-bubble p {
+  margin: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+
+.chat-message--own .chat-bubble .mini-meta {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.chat-notice {
+  margin: auto;
+  max-width: 420px;
+  text-align: center;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.chat-form {
+  flex: 0 0 auto;
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.chat-form textarea {
+  width: 100%;
+  min-height: 72px;
+  resize: vertical;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #ffffff;
+  color: var(--text);
+  font: inherit;
+}
+
+.chat-form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .mentors-admin-header {
   display: flex;
   align-items: flex-start;

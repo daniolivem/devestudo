@@ -166,6 +166,20 @@
     flex: 1 1 120px;
   }
 
+  .modal-card--chat {
+    width: calc(100vw - 24px);
+    height: calc(100vh - 24px);
+    padding: 14px;
+  }
+
+  .chat-messages {
+    padding: 12px;
+  }
+
+  .chat-message {
+    max-width: 88%;
+  }
+
   .mentorship-status-panel,
   .admin-mentors-panel {
     padding: 14px;

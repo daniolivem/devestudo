@@ -276,6 +276,31 @@ test('Sprint 4 integration: auth, groups, mentorship, categories and Prisma', { 
             .send({ status: 'APPROVED' });
         assert.equal(approveMentorship.status, 200, JSON.stringify(approveMentorship.body));
 
+        const studentMessagesBeforeSend = await request(app)
+            .get(`/api/mentorships/${mentorshipId}/messages`)
+            .set('Authorization', `Bearer ${student.token}`);
+        assert.equal(studentMessagesBeforeSend.status, 200, JSON.stringify(studentMessagesBeforeSend.body));
+        assert.equal(studentMessagesBeforeSend.body.locked, false);
+
+        const studentChatSend = await request(app)
+            .post(`/api/mentorships/${mentorshipId}/messages`)
+            .set('Authorization', `Bearer ${student.token}`)
+            .send({ content: 'Olá, posso conversar às 18h?' });
+        assert.equal(studentChatSend.status, 201, JSON.stringify(studentChatSend.body));
+
+        const mentorChatSend = await request(app)
+            .post(`/api/mentorships/${mentorshipId}/messages`)
+            .set('Authorization', `Bearer ${mentor.token}`)
+            .send({ content: 'Pode sim, às 18h.' });
+        assert.equal(mentorChatSend.status, 201, JSON.stringify(mentorChatSend.body));
+
+        const mentorMessages = await request(app)
+            .get(`/api/mentorships/${mentorshipId}/messages`)
+            .set('Authorization', `Bearer ${mentor.token}`);
+        assert.equal(mentorMessages.status, 200, JSON.stringify(mentorMessages.body));
+        assert.equal(mentorMessages.body.locked, false);
+        assert.equal(mentorMessages.body.messages.length, 2);
+
         const invalidRating = await request(app)
             .post('/api/mentorias/avaliar')
             .set('Authorization', `Bearer ${student.token}`)

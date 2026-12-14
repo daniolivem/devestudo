@@ -20,7 +20,10 @@ function formatTime(value) {
 
 export default function MentorshipChatModal({ mentorship, currentUserId, onClose }) {
   const [messages, setMessages] = useState([]);
-  const [meta, setMeta] = useState({ locked: true, deleted: false });
+  const [meta, setMeta] = useState({
+    locked: mentorship.status !== "APPROVED",
+    deleted: mentorship.status === "COMPLETED",
+  });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [content, setContent] = useState("");
@@ -35,14 +38,17 @@ export default function MentorshipChatModal({ mentorship, currentUserId, onClose
     try {
       const data = await listMentorshipMessages(mentorship.id);
       setMessages(data.messages);
-      setMeta({ locked: Boolean(data.locked), deleted: Boolean(data.deleted) });
+      setMeta({
+        locked: mentorship.status === "APPROVED" ? false : Boolean(data.locked),
+        deleted: mentorship.status === "COMPLETED" ? true : Boolean(data.deleted),
+      });
       setError("");
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
-  }, [mentorship.id]);
+  }, [mentorship.id, mentorship.status]);
 
   useEffect(() => {
     const initial = window.setTimeout(load, 0);

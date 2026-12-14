@@ -71,6 +71,7 @@ model User {
 
   mentorSessions  Mentorship[] @relation("Mentor")
   studentSessions Mentorship[] @relation("Student")
+  mentorshipMessages MentorshipMessage[]
 }
 
 //
@@ -200,4 +201,21 @@ model Mentorship {
 
   mentor  User @relation("Mentor", fields: [mentorId], references: [id], onDelete: Cascade)
   student User @relation("Student", fields: [studentId], references: [id], onDelete: Cascade)
+
+  messages MentorshipMessage[]
+}
+
+model MentorshipMessage {
+  id           String     @id @default(uuid())
+  content      String     @db.VarChar(1000)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  mentorshipId String
+  senderId     String
+
+  mentorship Mentorship @relation(fields: [mentorshipId], references: [id], onDelete: Cascade)
+  sender     User       @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([mentorshipId, createdAt])
 }

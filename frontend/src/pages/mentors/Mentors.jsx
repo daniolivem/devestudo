@@ -5,6 +5,7 @@ import Button from "../../components/ui/Button";
 import MentorCard from "../../components/mentorship/MentorCard";
 import MentorshipEvaluationModal from "../../components/mentorship/MentorshipEvaluationModal";
 import MentorshipRequestModal from "../../components/mentorship/MentorshipRequestModal";
+import MentorshipChatModal from "../../components/mentorship/MentorshipChatModal";
 import StarRating from "../../components/mentorship/StarRating";
 import { useAuthSession } from "../../hooks/useAuthSession";
 import { useMentors } from "../../hooks/useMentors";
@@ -91,6 +92,7 @@ export default function Mentors() {
   } = useMentorships();
   const [selectedMentor, setSelectedMentor] = useState(null);
   const [evaluationMentorship, setEvaluationMentorship] = useState(null);
+  const [chatMentorship, setChatMentorship] = useState(null);
 
   if (sessionLoading) return <Layout><p role="status">Validando sessão…</p></Layout>;
   if (!user) return <Navigate to="/" replace />;
@@ -257,13 +259,33 @@ export default function Mentors() {
                       </Button>
                     </div>
                   ) : (
-                    <p className="mini-meta">{mentorship.statusInfo.description}</p>
+                    <div className="mentorship-actions">
+                      {mentorship.status === "APPROVED" && (
+                        <Button
+                          className="btn--primary btn--small"
+                          onClick={() => setChatMentorship(mentorship)}
+                        >
+                          Abrir conversa
+                        </Button>
+                      )}
+                      {mentorship.status !== "APPROVED" && (
+                        <p className="mini-meta">{mentorship.statusInfo.description}</p>
+                      )}
+                    </div>
                   )}
                 </MentorshipRow>
               ))}
             </div>
           )}
         </section>
+
+        {chatMentorship && (
+          <MentorshipChatModal
+            mentorship={chatMentorship}
+            currentUserId={user.id}
+            onClose={() => setChatMentorship(null)}
+          />
+        )}
       </Layout>
     );
   }
@@ -295,6 +317,14 @@ export default function Mentors() {
           <div className="mentorship-list-scroll list-divider">
             {mentorships.map((mentorship) => (
               <MentorshipRow mentorship={mentorship} key={mentorship.id}>
+                {mentorship.status === "APPROVED" && (
+                  <Button
+                    className="btn--primary btn--small"
+                    onClick={() => setChatMentorship(mentorship)}
+                  >
+                    Abrir conversa
+                  </Button>
+                )}
                 {mentorship.status === "REQUESTED" && (
                   <Button
                     className="btn--small"
@@ -362,6 +392,14 @@ export default function Mentors() {
           onConfirm={handleRequestMentorship}
           error={actionError}
           loading={actionLoading}
+        />
+      )}
+
+      {chatMentorship && (
+        <MentorshipChatModal
+          mentorship={chatMentorship}
+          currentUserId={user.id}
+          onClose={() => setChatMentorship(null)}
         />
       )}
 
