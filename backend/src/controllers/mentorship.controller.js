@@ -4,6 +4,8 @@ import {
     evaluateMentorshipService,
     listMentorshipsService,
     updateMentorshipStatusService,
+    listMentorshipMessagesService,
+    sendMentorshipMessageService,
 } from '../services/mentorship.service.js';
 
 export async function getMentorships(req, res, next) {
@@ -86,3 +88,34 @@ export async function evaluateMentorshipFromBody(req, res, next) {
         return next(error);
     }
 }
+
+export async function getMentorshipMessages(req, res, next) {
+    try {
+        const result = await listMentorshipMessagesService(
+            req.user.id,
+            req.params.id
+        );
+        return res.status(200).json(result);
+    } catch (error) {
+        return next(error);
+    }
+}
+
+export async function createMentorshipMessage(req, res, next) {
+    try {
+        const message = await sendMentorshipMessageService(
+            req.user.id,
+            req.params.id,
+            req.body.content
+        );
+
+        return res.status(201).json({
+            success: true,
+            message: 'Mensagem enviada com sucesso',
+            data: message,
+        });
+    } catch (error) {
+        return next(error);
+    }
+}
+

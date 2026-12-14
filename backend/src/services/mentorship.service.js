@@ -145,3 +145,63 @@ export async function evaluateMentorshipFromBodyService(userId, payload = {}) {
 
     return evaluateMentorshipService(userId, evaluable.id, payload);
 }
+
+export async function listMentorshipMessagesService(userId, mentorshipId) {
+    const mentorship = await findMentorshipForParticipant(userId, mentorshipId);
+
+    if (!mentorship) {
+        throw fail('Solicitação de mentoria não encontrada', 404);
+    }
+
+    const deleted = mentorship.status === 'COMPLETED' && Number.isInteger(mentorship.rating);
+
+    if (deleted) {
+        return {
+            mentorshipId,
+            messages: [],
+            locked: true,
+            deleted: true,
+        };
+    }
+
+    const messages = await findMessagesByMentorship(mentorshipId);
+
+    return {
+        mentorshipId,
+        messages,
+        locked: mentorship.status !== 'APPROVED',
+        deleted: false,
+    };
+}
+
+export async function sendMentorshipMessageService(userId, mentorshipId, content) {
+    const mentorship = await findMentorshipForParticipant(userId, mentorshipId);
+
+    if (mentorship.status !== 'APPROVED') {
+        const message = ['COMPLETED', 'CANCELLED'].includes(mentorship.status)
+            ? 'As mensagens desta mentoria estão bloqueadas.'
+            : 'As mensagens ficam disponíveis após a aprovação do mentor.';
+
+        throw fail(message, 409);
+    }
+
+    if (typeof content !== 'string') {
+        throw fail('A mensagem deve ser um texto', 400);
+    }
+
+    const normalizedContent = content.trim();
+
+    if (!normalizedContent) {
+        throw fail('Informe uma mensagem', 400);
+    }
+
+    if (normalizedContent.length > 1000) {
+        throw fail(`A mensagem deve ter no máximo 1000 caracteres`, 400);
+    }
+
+    return createMentorshipMessage({
+        mentorshipId,
+        senderId: userId,
+        content: normalizedContent,
+    });
+}
