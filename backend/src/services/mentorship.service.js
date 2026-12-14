@@ -6,7 +6,7 @@ import {
     updateMentorshipStatus,
 } from '../repositories/mentorship.repository.js';
 import { findUserById } from '../repositories/group.repository.js';
-import { validateMentorshipRating } from './feature-checks.service.js';
+import { validateMentorshipRating, validateMentorshipRequest } from './feature-checks.service.js';
 
 const fail = (message, statusCode) => Object.assign(new Error(message), { statusCode });
 const ACTIVE_MENTORSHIP_STATUSES = ['REQUESTED', 'APPROVED'];
@@ -26,16 +26,7 @@ export async function createMentorshipRequestService(studentId, mentorId, messag
         throw fail('Aluno e mentor são obrigatórios', 400);
     }
 
-    if (message !== undefined && message !== null && typeof message !== 'string') {
-        throw fail('A mensagem da mentoria deve ser texto', 400);
-    }
-
-    const normalizedMessage = typeof message === 'string' ? message.trim() : null;
-    const normalizedEmail = email ? email.trim() : '';
-
-    if (normalizedMessage && normalizedMessage.length > 500) {
-        throw fail('A mensagem da mentoria deve ter no máximo 500 caracteres', 400);
-    }
+    const normalizedRequest = validateMentorshipRequest({ message, email });
 
     const student = await findUserById(studentId);
     const mentor = await findUserById(mentorId);
@@ -65,7 +56,8 @@ export async function createMentorshipRequestService(studentId, mentorId, messag
     return createMentorshipRequest({
         mentorId,
         studentId,
-        message: normalizedMessage,
+        message: normalizedRequest.message,
+        email: normalizedRequest.email,
         status: 'REQUESTED',
     });
 }

@@ -143,8 +143,15 @@
     padding: 14px 0;
   }
 
-  .mentorship-row > .status-badge {
-    width: auto;
+  .mentorship-side {
+    min-width: 116px;
+    width: 100%;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .mentorship-side > .status-badge {
+    width: fit-content;
     justify-self: start;
     align-self: start;
   }

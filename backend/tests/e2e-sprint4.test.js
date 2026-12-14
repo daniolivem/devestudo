@@ -236,17 +236,26 @@ test('Sprint 4 integration: auth, groups, mentorship, categories and Prisma', { 
         const requestMentorship = await request(app)
             .post('/api/mentorships')
             .set('Authorization', `Bearer ${student.token}`)
-            .send({ mentorId: mentor.user.id, message: 'Quero revisar meu projeto.' });
+            .send({
+                mentorId: mentor.user.id,
+                message: 'Quero revisar meu projeto.',
+                email: 'aluno.integracao@email.com',
+            });
         assert.equal(requestMentorship.status, 201, JSON.stringify(requestMentorship.body));
         assert.equal(requestMentorship.body.mentorship.status, 'REQUESTED');
         assert.equal(requestMentorship.body.mentorship.message, 'Quero revisar meu projeto.');
+        assert.equal(requestMentorship.body.mentorship.email, 'aluno.integracao@email.com');
 
         const mentorshipId = requestMentorship.body.mentorship.id;
 
         const duplicateMentorship = await request(app)
             .post('/api/mentorships')
             .set('Authorization', `Bearer ${student.token}`)
-            .send({ mentorId: mentor.user.id });
+            .send({
+                mentorId: mentor.user.id,
+                message: 'Nova solicitação.',
+                email: 'aluno.integracao@email.com',
+            });
         assert.equal(duplicateMentorship.status, 409);
 
         const mentorList = await request(app)

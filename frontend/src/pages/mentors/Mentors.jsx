@@ -35,6 +35,9 @@ function MentorshipRow({ mentorship, perspective = "student", children }) {
           {counterpart} • Solicitada em {formatDate(mentorship.createdAt)}
         </p>
         {mentorship.message && <p className="mentorship-message">“{mentorship.message}”</p>}
+        {perspective === "mentor" && mentorship.contactEmail && (
+          <p className="mini-meta">E-mail para contato: {mentorship.contactEmail}</p>
+        )}
         <p className="mentorship-message">{info.description}</p>
         {mentorship.wasEvaluated && (
           <div className="mentor-rating-display">
@@ -44,8 +47,10 @@ function MentorshipRow({ mentorship, perspective = "student", children }) {
           </div>
         )}
       </div>
-      <StatusBadge status={mentorship.status} />
-      {children}
+      <div className="mentorship-side">
+        <StatusBadge status={mentorship.status} />
+        {children}
+      </div>
     </article>
   );
 }

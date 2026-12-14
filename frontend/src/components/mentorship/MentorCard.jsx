@@ -6,17 +6,19 @@ export default function MentorCard({ mentor, onSchedule }) {
     <article className="card mentor-card">
       <h2>{mentor.name}</h2>
       <p className="mentor-copy">{mentor.role}</p>
-      {mentor.tags.length > 0 ? (
-        <div className="chip-list">
-          {mentor.tags.map((tag) => (
-            <span className="chip" key={tag}>
-              {tag}
-            </span>
-          ))}
-        </div>
-      ) : (
-        <p className="mini-meta">Tecnologias ainda não informadas.</p>
-      )}
+      <div className="mentor-card-tags">
+        {mentor.tags.length > 0 ? (
+          <div className="chip-list">
+            {mentor.tags.map((tag) => (
+              <span className="chip" key={tag}>
+                {tag}
+              </span>
+            ))}
+          </div>
+        ) : (
+          <p className="mini-meta">Tecnologias ainda não informadas.</p>
+        )}
+      </div>
       <div className="mentor-stats">
         <div className="mentor-rating-display">
           {mentor.hasRating ? (
@@ -40,6 +42,13 @@ export default function MentorCard({ mentor, onSchedule }) {
         <p className="mini-meta">
           <a href={mentor.calendlyUrl} target="_blank" rel="noreferrer">
             Abrir link de agendamento
+          </a>
+        </p>
+      )}
+      {!mentor.calendlyUrl && mentor.socialNetwork && (
+        <p className="mini-meta">
+          <a href={mentor.socialNetwork} target="_blank" rel="noreferrer">
+            Abrir rede social
           </a>
         </p>
       )}

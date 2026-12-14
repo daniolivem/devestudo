@@ -57,8 +57,7 @@ function MentorPreferencesSection({ profile, onSaved }) {
     });
   }
 
-  async function handleSubmit(e) {
-    e.preventDefault();
+  async function handleSubmit() {
     setError("");
     setSuccess("");
 
@@ -93,7 +92,7 @@ function MentorPreferencesSection({ profile, onSaved }) {
       <h2>Preferências das sessões</h2>
       <p className="page-subtitle">Estes dados aparecem para alunos quando eles solicitarem uma mentoria com você.</p>
 
-      <form className="mentor-preferences-form" onSubmit={handleSubmit}>
+      <div className="mentor-preferences-form">
         <fieldset className="tag-fieldset">
           <legend>Tecnologias que você mentoriza (máximo 3)</legend>
           <div className="tag-options">
@@ -124,11 +123,11 @@ function MentorPreferencesSection({ profile, onSaved }) {
         {success && <p role="status">{success}</p>}
 
         <div className="modal-actions">
-          <Button className="btn--primary" type="submit" disabled={loading}>
+          <Button className="btn--primary" type="button" onClick={handleSubmit} disabled={loading}>
             {loading ? "Salvando..." : "Salvar preferências"}
           </Button>
         </div>
-      </form>
+      </div>
     </section>
   );
 }

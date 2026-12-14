@@ -46,6 +46,37 @@ export function validateMentorshipRating({ rating, comment }) {
     return true;
 }
 
+export function validateMentorshipRequest({ message, email }) {
+    if (typeof message !== 'string' || message.trim() === '') {
+        const error = new Error('A mensagem da mentoria é obrigatória');
+        error.statusCode = 400;
+        throw error;
+    }
+
+    if (message.trim().length > 500) {
+        const error = new Error('A mensagem da mentoria deve ter no máximo 500 caracteres');
+        error.statusCode = 400;
+        throw error;
+    }
+
+    if (typeof email !== 'string' || email.trim() === '') {
+        const error = new Error('O e-mail para contato é obrigatório');
+        error.statusCode = 400;
+        throw error;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+        const error = new Error('O e-mail para contato deve ser válido');
+        error.statusCode = 400;
+        throw error;
+    }
+
+    return {
+        message: message.trim(),
+        email: email.trim(),
+    };
+}
+
 export function validateCategoryName({ name }) {
     if (typeof name !== 'string' || name.trim() === '') {
         const error = new Error('O nome da categoria é obrigatório');

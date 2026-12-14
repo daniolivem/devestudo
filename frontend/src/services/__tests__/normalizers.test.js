@@ -40,20 +40,29 @@ describe('normalizeMentor', () => {
       name: 'Ana',
       rating: '4.5',
       mentorTechnologies: ['React'],
+      socialNetwork: 'https://linkedin.com/in/ana',
     });
 
     expect(mentor.rating).toBe(4.5);
     expect(mentor.hasRating).toBe(true);
     expect(mentor.tags).toEqual(['React']);
+    expect(mentor.channel).toBe('https://linkedin.com/in/ana');
   });
 });
 
 describe('normalizeMentorship', () => {
   it('resolve o status e a permissão de avaliação', () => {
-    const mentorship = normalizeMentorship({ id: 'me1', status: 'APPROVED' });
+    const mentorship = normalizeMentorship({
+      id: 'me1',
+      status: 'APPROVED',
+      message: 'Quero aprender React',
+      email: 'aluno@email.com',
+    });
 
     expect(mentorship.statusInfo.label).toBe('Aprovada');
     expect(mentorship.canEvaluate).toBe(true);
+    expect(mentorship.message).toBe('Quero aprender React');
+    expect(mentorship.contactEmail).toBe('aluno@email.com');
   });
 });
 

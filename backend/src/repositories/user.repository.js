@@ -29,6 +29,8 @@ export function updateUserProfile(userId, profileData) {
                 knowledgeLevel: true,
                 interests: true,
                 availability: true,
+                mentorTechnologies: true,
+                calendlyUrl: true,
                 updatedAt: true
             }
         });      
@@ -49,6 +51,8 @@ export function findUserById(userId) {
             knowledgeLevel: true,
             interests: true,
             availability: true,
+            mentorTechnologies: true,
+            calendlyUrl: true,
             createdAt: true,
             updatedAt: true
         }
