@@ -92,6 +92,7 @@ export default function TopicFormModal({
               required
               disabled={isSubmitting}
             />
+            <span className="mini-meta">Para inserir código, envolva-o entre três crases (```).</span>
           </div>
 
           <fieldset className="tag-fieldset" disabled={isSubmitting}>

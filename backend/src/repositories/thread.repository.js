@@ -29,14 +29,6 @@ export function findThreadById(id, userId) {
             threadCategories: { include: { category: true } },
             votes: { where: { userId }, select: { userId: true } },
             _count: { select: { replies: true, votes: true } },
-            replies: {
-                orderBy: { createdAt: 'asc' },
-                include: {
-                    user: { select: { id: true, name: true, username: true, photo: true } },
-                    replyVotes: { where: { userId }, select: { userId: true } },
-                    _count: { select: { replyVotes: true } },
-                },
-            },
         },
     });
 }

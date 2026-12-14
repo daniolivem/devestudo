@@ -30,6 +30,10 @@ router.use(forumAuthMiddleware, authorizeRoles('STUDENT', 'MENTOR', 'ADMIN'));
  *       - in: query
  *         name: sort
  *         schema: { type: string, enum: [recent, oldest, votes, replies], default: recent }
+ *       - in: query
+ *         name: resolved
+ *         schema: { type: boolean }
+ *         description: Filtra tópicos resolvidos ou em aberto.
  *     responses:
  *       200:
  *         description: Página de tópicos; author e hasVoted refletem o usuário autenticado.
@@ -63,7 +67,7 @@ router.post('/', forum.createThread);
  * @swagger
  * /api/threads/{id}:
  *   get:
- *     summary: Busca tópico por ID com respostas
+ *     summary: Busca os dados de um tópico
  *     tags: [Fórum]
  *     security: [{ bearerAuth: [] }]
  *     parameters:
@@ -73,7 +77,7 @@ router.post('/', forum.createThread);
  *         schema: { type: string, format: uuid }
  *     responses:
  *       200:
- *         description: Detalhe do tópico; replies é uma lista e repliesCount é a contagem.
+ *         description: Dados do tópico; use GET /api/threads/{id}/replies para respostas paginadas.
  *         content:
  *           application/json:
  *             schema: { $ref: '#/components/schemas/ForumThreadDetail' }
@@ -213,6 +217,7 @@ router.post('/:id/respostas', forum.createReply);
  *         schema: { type: string, format: uuid }
  *     responses:
  *       200: { description: Voto registrado e contagem atualizada retornada }
+ *       403: { description: O autor não pode votar no próprio tópico }
  *       401: { description: Token ausente ou inválido }
  *       404: { description: Tópico não encontrado }
  *   put:
@@ -226,6 +231,7 @@ router.post('/:id/respostas', forum.createReply);
  *         schema: { type: string, format: uuid }
  *     responses:
  *       200: { description: Voto registrado; contagem atualizada retornada; votos duplicados são impedidos }
+ *       403: { description: O autor não pode votar no próprio tópico }
  *       401: { description: Token ausente ou inválido }
  *       404: { description: Tópico não encontrado }
  *   delete:

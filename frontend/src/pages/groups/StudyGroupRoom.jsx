@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import Layout from "../../components/layout/Layout";
 import Avatar from "../../components/ui/Avatar";
+import BackButton from "../../components/ui/BackButton";
 import Button from "../../components/ui/Button";
 import { useAuthSession } from "../../hooks/useAuthSession";
 import * as groupService from "../../services/groupService";
@@ -169,27 +170,11 @@ export default function StudyGroupRoom() {
   return (
     <Layout>
       <header className="page-header study-room-header">
-        <Button
+        <BackButton
           className="study-room-back-button"
           onClick={() => navigate("/groups")}
-          aria-label="Voltar aos grupos"
-          title="Voltar aos grupos"
-        >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            width="20"
-            height="20"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M19 12H5" />
-            <path d="m12 19-7-7 7-7" />
-          </svg>
-        </Button>
+          label="Voltar aos grupos"
+        />
         {group && (
           <div className="study-room-title">
             <div>

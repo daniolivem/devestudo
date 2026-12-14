@@ -111,6 +111,14 @@
   font-size: 12px;
 }
 
+.back-button {
+  width: 42px;
+  min-width: 42px;
+  min-height: 42px;
+  padding: 0;
+  border-radius: 50%;
+}
+
 .card {
   border: 1px solid var(--line);
   border-radius: 4px;

@@ -619,6 +619,74 @@ test('Sprint 4 integration: auth, groups, mentorship, categories and Prisma', { 
         assert.equal(createThread.status, 201, JSON.stringify(createThread.body));
         const threadId = createThread.body.id;
 
+        const authorVotesOnOwnThread = await request(app)
+            .put(`/api/threads/${threadId}/vote`)
+            .set('Authorization', `Bearer ${student.token}`);
+        assert.equal(authorVotesOnOwnThread.status, 403);
+
+        const otherUserVotesOnThread = await request(app)
+            .put(`/api/threads/${threadId}/vote`)
+            .set('Authorization', `Bearer ${mentor.token}`);
+        assert.equal(otherUserVotesOnThread.status, 200);
+
+        const otherUserRemovesThreadVote = await request(app)
+            .delete(`/api/threads/${threadId}/vote`)
+            .set('Authorization', `Bearer ${mentor.token}`);
+        assert.equal(otherUserRemovesThreadVote.status, 200);
+
+        const openThreads = await request(app)
+            .get('/api/threads?resolved=false&sort=recent')
+            .set('Authorization', `Bearer ${student.token}`);
+        assert.ok(openThreads.body.items.some((item) => item.id === threadId));
+
+        const resolveThread = await request(app)
+            .patch(`/api/threads/${threadId}`)
+            .set('Authorization', `Bearer ${student.token}`)
+            .send({ resolved: true });
+        assert.equal(resolveThread.status, 200);
+        assert.equal(resolveThread.body.resolved, true);
+
+        const resolvedThreads = await request(app)
+            .get('/api/threads?resolved=true')
+            .set('Authorization', `Bearer ${student.token}`);
+        assert.ok(resolvedThreads.body.items.some((item) => item.id === threadId));
+
+        const otherUserResolve = await request(app)
+            .patch(`/api/threads/${threadId}`)
+            .set('Authorization', `Bearer ${mentor.token}`)
+            .send({ resolved: false });
+        assert.equal(otherUserResolve.status, 403);
+
+        const createThreadReplyOne = await request(app)
+            .post(`/api/threads/${threadId}/replies`)
+            .set('Authorization', `Bearer ${student.token}`)
+            .send({ content: 'Primeira resposta paginada.' });
+        assert.equal(createThreadReplyOne.status, 201);
+
+        const createThreadReplyTwo = await request(app)
+            .post(`/api/threads/${threadId}/replies`)
+            .set('Authorization', `Bearer ${mentor.token}`)
+            .send({ content: 'Segunda resposta paginada.' });
+        assert.equal(createThreadReplyTwo.status, 201);
+
+        const threadDetail = await request(app)
+            .get(`/api/threads/${threadId}`)
+            .set('Authorization', `Bearer ${student.token}`);
+        assert.equal(Object.hasOwn(threadDetail.body, 'replies'), false);
+
+        const firstReplyPage = await request(app)
+            .get(`/api/threads/${threadId}/replies?page=1&limit=1`)
+            .set('Authorization', `Bearer ${student.token}`);
+        assert.equal(firstReplyPage.body.total, 2);
+        assert.equal(firstReplyPage.body.totalPages, 2);
+        assert.equal(firstReplyPage.body.items.length, 1);
+
+        const secondReplyPage = await request(app)
+            .get(`/api/threads/${threadId}/replies?page=2&limit=1`)
+            .set('Authorization', `Bearer ${student.token}`);
+        assert.equal(secondReplyPage.body.items.length, 1);
+        assert.notEqual(firstReplyPage.body.items[0].id, secondReplyPage.body.items[0].id);
+
         const deleteLinkedCategory = await request(app)
             .delete(`/api/categories/${categoryId}`)
             .set('Authorization', `Bearer ${admin.token}`);

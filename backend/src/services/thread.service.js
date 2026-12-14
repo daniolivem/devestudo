@@ -78,12 +78,22 @@ export function validateThreadInput(data, { partial = false } = {}) {
         result.content = data.content.trim();
     }
     if (!partial || data.tags !== undefined) result.threadCategories = { ...(partial ? { deleteMany: {} } : {}), create: normalizeTags(data.tags) };
+    if (partial && data.resolved !== undefined) {
+        if (typeof data.resolved !== 'boolean') throw fail('O status de resolução deve ser booleano', 400);
+        result.resolved = data.resolved;
+    }
     return result;
 }
 
 export async function listThreads(query, userId) {
     const { page, limit } = pageParams(query);
     const where = {};
+    if (query.resolved !== undefined) {
+        if (!['true', 'false'].includes(String(query.resolved))) {
+            throw fail('O filtro de resolução deve ser true ou false', 400);
+        }
+        where.resolved = String(query.resolved) === 'true';
+    }
     const search = String(query.search || query.q || '').trim();
     if (search) {
         where.OR = [
@@ -104,7 +114,7 @@ export async function listThreads(query, userId) {
 export async function getThread(id, userId) {
     const thread = await threads.findThreadById(id, userId);
     if (!thread) throw fail('Tópico não encontrado', 404);
-    return { ...formatThread(thread, userId), replies: thread.replies.map(formatReply) };
+    return formatThread(thread, userId);
 }
 
 export async function listReplies(threadId, query, userId) {
@@ -160,7 +170,9 @@ export async function vote(type, id, userId) {
     let total;
 
     if (type === 'thread') {
-        if (!await threads.findThreadId(id)) throw fail('Tópico não encontrado', 404);
+        const thread = await threads.findThreadOwner(id);
+        if (!thread) throw fail('Tópico não encontrado', 404);
+        if (thread.userId === userId) throw fail('Você não pode votar no próprio tópico', 403);
         await votes.addThreadVote(id, userId);
         total = await votes.countThreadVotes(id);
     } else {

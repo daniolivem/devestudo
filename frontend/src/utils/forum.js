@@ -10,3 +10,13 @@ export function formatLastInteraction(hours) {
   const days = Math.floor(hours / 24);
   return `há ${days}d`;
 }
+
+export function formatForumDate(value) {
+  const date = new Date(value);
+  if (!value || Number.isNaN(date.getTime())) return "Data não informada";
+
+  return new Intl.DateTimeFormat("pt-BR", {
+    dateStyle: "short",
+    timeStyle: "short",
+  }).format(date);
+}

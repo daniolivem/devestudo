@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import MockAdapter from 'axios-mock-adapter';
 import api from '../api';
-import { listTopics, getTopicDetails } from '../forumService';
+import { listTopics, listReplies, getTopicDetails } from '../forumService';
 
 describe('forumService', () => {
   it('normaliza a listagem mesmo com envelopes diferentes', async () => {
@@ -32,6 +32,24 @@ describe('forumService', () => {
 
     expect(topic.tags).toEqual(['Node.js']);
     expect(topic.replies[0].votes).toBe(4);
+    mock.restore();
+  });
+
+  it('normaliza uma página de respostas', async () => {
+    const mock = new MockAdapter(api);
+    mock.onGet('/threads/t1/replies').reply(200, {
+      items: [{ id: 'r1', votesCount: 2 }],
+      total: 25,
+      page: 2,
+      limit: 20,
+      totalPages: 2,
+    });
+
+    const result = await listReplies('t1', { page: 2, limit: 20 });
+
+    expect(result.items[0].votes).toBe(2);
+    expect(result.total).toBe(25);
+    expect(result.totalPages).toBe(2);
     mock.restore();
   });
 });

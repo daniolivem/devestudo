@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import Layout from "../../components/layout/Layout";
 import Avatar from "../../components/ui/Avatar";
-import Button from "../../components/ui/Button";
+import BackButton from "../../components/ui/BackButton";
 import StarRating from "../../components/mentorship/StarRating";
 import { useAuthSession } from "../../hooks/useAuthSession";
 import { getErrorMessage } from "../../services/errors";
@@ -52,7 +52,7 @@ export default function PublicProfile() {
   return (
     <Layout>
       <header className="page-header public-profile-header">
-        <Button onClick={() => navigate(-1)}>Voltar</Button>
+        <BackButton label="Voltar" onClick={() => navigate(-1)} />
       </header>
 
       {error && <p role="alert">{error}</p>}

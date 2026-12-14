@@ -43,8 +43,21 @@ function normalizeTopicList(payload) {
 
 export const listForumTags = async () => (await api.get('/categories')).data.map(normalizeTag).filter(Boolean);
 
-export const listTopics = async (params = {}) =>
-  normalizeTopicList(dataOf(await api.get('/threads', { params })));
+export const listTopics = async (params = {}, signal) =>
+  normalizeTopicList(dataOf(await api.get('/threads', { params, signal })));
+
+export const listReplies = async (threadId, params = {}) => {
+  const payload = dataOf(await api.get(`/threads/${threadId}/replies`, { params }));
+  const source = payload?.items ?? payload?.replies ?? [];
+  const items = Array.isArray(source) ? source.map(normalizeReply) : [];
+
+  return {
+    ...payload,
+    items,
+    total: payload?.total ?? items.length,
+    totalPages: payload?.totalPages ?? 1,
+  };
+};
 
 export const getTopicDetails = async (id) => {
   const topic = normalizeTopic(dataOf(await api.get(`/threads/${id}`)));

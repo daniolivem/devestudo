@@ -2,6 +2,8 @@ import Button from "../ui/Button";
 import VoteButton from "./VoteButton";
 import Avatar from "../ui/Avatar";
 import { Link } from "react-router-dom";
+import ForumContent from "./ForumContent";
+import { formatForumDate } from "../../utils/forum";
 
 export default function ReplyCard({ reply, isAdmin, onDelete, onUpvote }) {
   const author = reply.user || reply.author;
@@ -12,7 +14,7 @@ export default function ReplyCard({ reply, isAdmin, onDelete, onUpvote }) {
       <div className="reply-header">
         <div>
           <span className="user-name-with-avatar">
-            <Avatar user={author} size="sm" />
+            <Avatar user={author} size="md" className="forum-avatar" />
             {author?.username ? (
               <Link className="text-link" to={`/users/${encodeURIComponent(author.username)}`}>
                 <strong>{authorName}</strong>
@@ -21,7 +23,7 @@ export default function ReplyCard({ reply, isAdmin, onDelete, onUpvote }) {
               <strong>{authorName}</strong>
             )}
           </span>
-          <p className="mini-meta">{reply.time}</p>
+          <p className="mini-meta">{formatForumDate(reply.time)}</p>
         </div>
         <div className="reply-actions">
           <VoteButton count={reply.votes} hasVoted={reply.hasVoted} compact onClick={onUpvote} label="" />
@@ -32,7 +34,7 @@ export default function ReplyCard({ reply, isAdmin, onDelete, onUpvote }) {
           )}
         </div>
       </div>
-      <p>{reply.content}</p>
+      <ForumContent>{reply.content}</ForumContent>
     </article>
   );
 }

@@ -44,6 +44,7 @@ const swaggerDefinition = {
                     id: { type: 'string', format: 'uuid' },
                     title: { type: 'string' },
                     content: { type: 'string' },
+                    resolved: { type: 'boolean' },
                     userId: { type: 'string', format: 'uuid' },
                     author: { $ref: '#/components/schemas/ForumAuthor' },
                     tags: { type: 'array', items: { type: 'string' } },
@@ -56,10 +57,7 @@ const swaggerDefinition = {
                 },
             },
             ForumThreadDetail: {
-                allOf: [
-                    { $ref: '#/components/schemas/ForumThread' },
-                    { type: 'object', properties: { replies: { type: 'array', items: { $ref: '#/components/schemas/ForumReply' } } } },
-                ],
+                allOf: [{ $ref: '#/components/schemas/ForumThread' }],
             },
             ForumThreadInput: {
                 type: 'object',
@@ -77,6 +75,7 @@ const swaggerDefinition = {
                     title: { type: 'string', maxLength: 100 },
                     content: { type: 'string', maxLength: 2000 },
                     tags: { type: 'array', maxItems: 3, items: { type: 'string', maxLength: 100 } },
+                    resolved: { type: 'boolean' },
                 },
             },
             ForumReplyInput: {
