@@ -50,7 +50,16 @@ export function findUserAuthStatusById(userId) {
         select: {
             id: true,
             role: true,
-            isBlocked: true
+            isBlocked: true,
+            sessionVersion: true,
         }
+    });
+}
+
+export function incrementUserSessionVersion(userId) {
+    return prisma.user.update({
+        where: { id: userId },
+        data: { sessionVersion: { increment: 1 } },
+        select: { sessionVersion: true },
     });
 }

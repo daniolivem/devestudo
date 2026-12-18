@@ -1,5 +1,10 @@
 import bcrypt from 'bcrypt';
-import { findUserByEmail, findUserByUsername, createUser } from '../repositories/auth.repository.js';
+import {
+    findUserByEmail,
+    findUserByUsername,
+    createUser,
+    incrementUserSessionVersion,
+} from '../repositories/auth.repository.js';
 import { generateToken } from '../utils/jwt.js';
 import { normalizeUsername } from '../utils/username.js';
 
@@ -31,10 +36,11 @@ export async function loginService(email, password) {
         throw error;
     }
 
-    //criar token jwt
+    const { sessionVersion } = await incrementUserSessionVersion(user.id);
     const token = generateToken({
         id: user.id, 
         role: user.role,
+        sessionVersion,
     });
 
     return {
@@ -49,6 +55,10 @@ export async function loginService(email, password) {
 
         token
     };
+}
+
+export async function logoutService(userId) {
+    await incrementUserSessionVersion(userId);
 }
 
 

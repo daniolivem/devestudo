@@ -46,6 +46,13 @@ export async function authMiddleware(req, res, next) {
         });
     }
 
+    if ((decoded.sessionVersion ?? 0) !== user.sessionVersion) {
+        return res.status(401).json({
+            success: false,
+            message: 'Sessão encerrada ou substituída por um novo login'
+        });
+    }
+
     req.user = {
         ...decoded,
         id: user.id,

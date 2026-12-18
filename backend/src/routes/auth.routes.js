@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { login, register, getCurrentSession } from '../controllers/auth.controller.js';
+import { login, logout, register, getCurrentSession } from '../controllers/auth.controller.js';
 import { forumAuthMiddleware } from '../middlewares/forum-auth.middleware.js';
 
 const router = Router();
@@ -31,6 +31,22 @@ const router = Router();
  *         description: Credenciais invalidas
  */
 router.post('/login', login);
+
+/**
+ * @swagger
+ * /api/auth/logout:
+ *   post:
+ *     summary: Encerra a sessão atual e invalida o token
+ *     tags: [Autenticacao]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Sessao encerrada
+ *       401:
+ *         description: Token ausente, invalido ou substituido
+ */
+router.post('/logout', forumAuthMiddleware, logout);
 
 /**
  * @swagger

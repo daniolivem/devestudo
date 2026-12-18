@@ -25,6 +25,10 @@ Em produção, não há origens padrão: configure a lista explicitamente. Requi
 sem cabeçalho `Origin`, como health checks, continuam aceitas; CORS não substitui
 JWT nem as permissões verificadas pelas rotas.
 
+Cada login bem-sucedido substitui a sessão anterior da conta. O endpoint
+autenticado `POST /api/auth/logout` também invalida o token atual para que ele
+não continue funcionando em outra janela ou dispositivo.
+
 ### Configuração do ambiente
 
 1. Copie o conteúdo do arquivo `.env.example` para o arquivo .env altera a senha da url:
@@ -63,3 +67,4 @@ Para documentar uma nova rota, adicione um bloco `@swagger` acima da definicao d
 
 - `DATABASE_URL` é a URL usada pelo Prisma em runtime.
 - Se você trocar o schema, rode `npx prisma generate` novamente.
+- Antes do deploy, aplique as migrações pendentes com `npx prisma migrate deploy`.

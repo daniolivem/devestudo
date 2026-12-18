@@ -81,6 +81,7 @@ model User {
   contactMethod      String?  @db.VarChar(100)
 
   isBlocked Boolean @default(false)
+  sessionVersion Int @default(0)
 
   // RELATIONS
   threads          Thread[]
