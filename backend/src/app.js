@@ -7,6 +7,15 @@ import { swaggerSpec } from './config/swagger.js';
 
 const app = express();
 
+// Registra o ciclo HTTP sem gravar corpos, tokens ou outros dados da requisição.
+app.use((req, res, next) => {
+    const startedAt = Date.now();
+    res.on('finish', () => {
+        console.info(`[http] ${req.method} ${req.originalUrl} ${res.statusCode} ${Date.now() - startedAt}ms`);
+    });
+    next();
+});
+
 const configuredOrigins = (process.env.CORS_ORIGINS || '')
     .split(',')
     .map((origin) => origin.trim())
